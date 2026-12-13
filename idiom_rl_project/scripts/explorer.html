@@ -2,13 +2,13 @@
 <title>Understood? | German idioms</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#192f32;font:16px/1.5 system-ui}main{max-width:1060px;margin:auto;padding:28px 5%}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #c5cdc5;padding-bottom:14px}small,header,label{font:600 12px/1.5 monospace;letter-spacing:.06em;text-transform:uppercase}h1,h2,p{margin:0}h1{font:normal clamp(34px,5vw,62px)/1.06 Georgia;letter-spacing:-.04em;margin:28px 0 15px}h2{font:normal 26px/1.25 Georgia;margin:8px 0 10px}.panel{padding:22px;background:#fffefa;border:1px solid #d5dad3;border-radius:12px;margin:18px 0}.bar{height:13px;border-radius:3px;display:flex;overflow:hidden}.bar i{background:#087567}.bar i+i{background:#e5a041}.bar i+i+i{background:#98789a}.row{display:grid;grid-template-columns:104px auto 68px;align-items:center;gap:12px;margin:9px 0}.row strong{text-align:right;font-variant-numeric:tabular-nums}button,select,input{font:inherit;border:1px solid #bbc9c5;border-radius:7px;background:white;color:inherit;padding:9px 12px;max-width:100%}button,select{cursor:pointer}button:hover,.on{background:#164f4e;color:white}input{min-width:0;flex:1}nav{margin:16px 0}article{padding:17px;border-radius:9px;background:#eef2ec;overflow-wrap:anywhere}article p{font:21px/1.35 Georgia;margin:8px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}footer,.muted{color:#506466;font-size:14px}footer{margin:24px 0}summary{cursor:pointer;font-weight:600}.tag{color:#076d62}#review{border-top:1px solid #ccd4ce;padding-top:12px}a{color:inherit}@media(max-width:670px){.grid{grid-template-columns:1fr}.panel{padding:14px}nav>*{flex:auto}input{flex-basis:100%}.row{font-size:14px;grid-template-columns:80px auto 54px;gap:6px}}
-details p,details h2{margin:14px 0}details{overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}td,th{padding:7px;border-bottom:1px solid #ccc}#cells{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;align-items:center;text-align:center;gap:6px;margin:12px 0 20px}#cells strong{font-size:14px}#cells strong:nth-child(4n+1){text-align:left}#cells button{font-weight:bold;font-size:20px;border:2px solid transparent;color:#17363c}#cells button[aria-pressed=true],#cells button:hover{border-color:#12393c}#sourceCase{font:22px/1.35 Georgia;margin-top:12px}#creditCase,#credit{overflow-wrap:anywhere}#study p{max-width:76ch}#study h2{margin-top:30px}#study h1{font-size:36px}@media(max-width:600px){#cells strong{font-size:11px}#cells button{font-size:16px;padding:8px 0}#cells{gap:3px}#study td,#study th{padding:4px;font-size:13px}} </style>
+details p,details h2{margin:14px 0}details{overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}td,th{padding:7px;border-bottom:1px solid #ccc}#cells{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;align-items:center;text-align:center;gap:6px;margin:12px 0 20px}#cells strong{font-size:14px}#cells strong:nth-child(4n+1){text-align:left}#cells button{font-weight:bold;font-size:20px;border:2px solid transparent;color:#17363c}#cells button[aria-pressed=true],#cells button:hover{border-color:#12393c}#sourceCase{font:22px/1.35 Georgia;margin-top:12px}#creditCase,#credit{overflow-wrap:anywhere}#study p{max-width:76ch}#study h2{margin-top:30px}#study h1{font-size:36px}@media(max-width:600px){#cells strong{font-size:11px}#cells button{font-size:16px;padding:8px 0}#cells{gap:3px}#study td,#study th{padding:4px;font-size:13px}} #study img{display:block;margin:20px auto}#study p{overflow-wrap:anywhere}#study table{width:100%;font-size:15px}#study td{vertical-align:top}#study h2{color:#095e5c}.spot{margin:12px 0}.spot button{font-size:14px}.spot img{max-width:100%} </style>
 <main><header><span>Halo / ft-hf &nbsp; • &nbsp; DE → EN</span><span>Qwen3 4B &nbsp; / &nbsp; 01</span></header>
 <h1>Did it get the idiom?</h1>
 <p>Supervised tuning halved literal errors while accuracy fell. Adding a meaning judge to GRPO improved accuracy. The final H100 rerun scored <b class="tag">65.95% → 74.40%</b> with local Gemma. <a href="#study" onclick="document.getElementById('study').open=true">Read the study</a></p>
 <section class="panel"><div class="line"><small>Hosted study · 651 sentences · 140 groups</small><small>Accuracy</small></div><div id="chart"></div>
 <div class="line muted"><span><b style="color:#087567">●</b> Meaning kept &nbsp; <b style="color:#c28222">●</b> Literal &nbsp; <b style="color:#98789a">●</b> Other error</span><span>95% interval for gain &nbsp; +4.58 to +12.50</span></div></section>
-<section class="panel" id="paths">
+<div class="spot line"><b>See the research</b><div><button onclick="jumpTo('training.svg')">Training diagram</button> <button onclick="jumpTo('rewards.svg')">Reward curves</button></div></div><section class="panel" id="paths">
 <small>Hosted Gemma · matched outputs</small>
 <h2>Where did literal errors go?</h2>
 <p>Of 442 literal base translations, SFT corrected 149 and made a different mistake on 162. Select a count to inspect the translations.</p>
@@ -23,9 +23,13 @@ details p,details h2{margin:14px 0}details{overflow:auto}pre{white-space:pre-wra
 <div class="line"><button class="on" id="blind">Start blind review</button><button id="save">Export ratings (0)</button></div><p class="muted" id="credit"></p></div></section>
 <details><summary>How to read the results</summary><p>Charts show Gemma 4 31B judgments over three sampling seeds for each fixed model (training seed 13). Hover or tap a bar for the error mix. English idioms and plain paraphrases both count. Intervals resample variant groups. The sample includes 534 generated and 117 Tatoeba or Wiktionary sentences. Filters affect the examples only. Gains and losses use Gemma for the selected draw. Disagreement means the judges split on meaning for base or full GRPO.</p>
 <p>Blind mode resets filters and shuffles all 651 sentences. Each pair hides model names, reference and verdicts. Rate each translation independently. Export before closing. Ratings stay in this tab. For independent validation, use a reviewer unfamiliar with these outputs and a preselected sample.</p></details>
-<details class="panel" id="study"><summary>Full study · Methods, controls and reproduction</summary><h1>Did it get the idiom?</h1>
+<details class="panel" id="study"><summary>Full study · Training diagram, reward curves and reproduction</summary><h1>Did it get the idiom?</h1>
 <p><strong>White Circle Halo · ft-hf · German → English · Qwen3-4B-Instruct-2507</strong><br />
 Team lead: @IuliiaZaitova</p>
+<p><strong>Can a translator make fewer literal mistakes and still get worse?</strong> On German idioms, supervised fine-tuning did exactly that. Literal errors fell from 22.63% to 10.24%, yet meaning accuracy fell from 65.13% to 62.01%. Other meaning errors more than doubled. Some of them sounded perfectly natural in English.</p>
+<p>We trained Qwen3 4B with Halo to compare alternative translations of the same sentence. Adding a meaning judge to rule-based reinforcement learning improved accuracy by <strong>11.47 percentage points over rules alone</strong> in the hosted study. In a separate H100 rerun of the public checkpoints, accuracy rose from <strong>65.95% to 74.40%</strong> over the base model. The evaluation covers 651 sentences from 140 idiom groups held out of post-training.</p>
+<p><a href="https://huggingface.co/spaces/izaitova/halo-idiom-rl">Explore the translations</a> · <a href="https://huggingface.co/izaitova/Qwen3-4B-Instruct-2507-idiom-grpo">Try the model</a> · <a href="https://github.com/IuliiaZaitova/halo/tree/work/idiom_rl_project#reproduction-and-sources">Reproduce the scores</a></p>
+<p><img style="width:100%" alt="Hosted evaluation showing the error mix for each training condition and the fate of literal base outputs" src="error-paths.svg" /></p>
 <h2>Final GPU rerun</h2>
 <p>The public checkpoints reproduced the improvement on one H100. Local Gemma 4 31B scored all 3,906 outputs. Across the same 651 sentences and three generation seeds, GRPO preserved the meaning <strong>165 more times</strong> than base. Each sentence appears in three draws.</p>
 <table>
@@ -59,9 +63,39 @@ Team lead: @IuliiaZaitova</p>
 </tbody>
 </table>
 <p>The final manifest uses the local evaluation (+8.449 points). The <a href="https://github.com/IuliiaZaitova/halo/blob/work/idiom_rl_project/evidence/gpu-verification.json">seed summaries</a> include timing and counts. The earlier hosted study provides the comparisons across training conditions and the confidence intervals. Those intervals apply only to that earlier run.</p>
-<h2>Original hosted study</h2>
-<p><em>Tom ließ die Katze aus dem Sack.</em> The base model wrote “Tom took the cat out of the bag.” After training, it wrote “Tom let the cat out of the bag.” One verb separates a description of a physical action from revealing a secret. Both outputs come from sampling seed 0.</p>
-<p>A translator can stop making literal errors and still get worse. Supervised tuning cut literal translations from 22.63% to 10.24%, but other meaning errors rose from 12.24% to 27.75%. Adding a meaning judge to reinforcement learning recovered much of that loss and pushed accuracy above the original model.</p>
+<h2>Three ways meaning can go wrong</h2>
+<p>These are archived outputs from generation seed 0. The examples illustrate different errors. The full evaluation below measures how often they occur.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Base</th>
+<th>Full GRPO</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Tom ließ die Katze aus dem Sack.</em></td>
+<td>“Tom took the cat out of the bag.”</td>
+<td>“Tom let the cat out of the bag.”</td>
+<td>One verb separates a physical action from revealing a secret.</td>
+</tr>
+<tr>
+<td><em>Es war nicht der Rede wert.</em></td>
+<td>“It was worth nothing.”</td>
+<td>“It wasn't worth mentioning.”</td>
+<td>The speaker downplays an event. The base model instead calls it worthless.</td>
+</tr>
+<tr>
+<td><em>… jeder mit jemandem ein Hühnchen zu rupfen hat …</em></td>
+<td>“… everyone has a grudge against someone else …”</td>
+<td>“… everyone has something to hide from someone …”</td>
+<td>A regression. A grievance becomes a secret. All three judges rejected the fluent GRPO answer.</td>
+</tr>
+</tbody>
+</table>
+<p>The third example matters for deployment. If a translation already sounds natural, the reader may have little reason to question it. A useful evaluation needs to count these quiet changes of meaning alongside conspicuous literal errors.</p>
 <h2>Why train on meaning?</h2>
 <p><em>Obwohl der große Hund bedrohlich aussieht, kann er kein Wässerchen trüben.</em> The dog looks threatening, but he wouldn’t hurt a fly. Three translations of the ending show why a fluent sentence can be hard to grade.</p>
 <table>
@@ -93,10 +127,10 @@ Team lead: @IuliiaZaitova</p>
 <p>The first answer follows the German image. The second supplies a perfectly good English idiom about provoking trouble. The third gives up the imagery and tells us what we need to know about the dog. GPT-OSS accepted the middle answer, while Gemma and DeepSeek rejected it. Even the judges disagreed on where a loose paraphrase ends and a change of meaning begins.</p>
 <p>This synthetic example comes from the held-out set (14adcac6447b). It illustrates two questions. Does training reduce literal translations? When it does, how often does the replacement preserve the intended meaning?</p>
 <h2>What happened to individual translations?</h2>
-<p><img alt="Error breakdown across four training conditions and outcomes for the 442 literal base translations" src="error-paths.svg" style="width:100%" /></p>
 <p>We paired outputs by German sentence and sampling seed in the original hosted study. Of <strong>442 literal base outputs</strong>, supervised fine-tuning (SFT) produced 149 correct translations, 131 literal translations and 162 other errors. Full GRPO got 204 of those same cases right. These comparisons describe sampled outputs. A different seed can yield a different answer for the same sentence.</p>
 <p>The largest change between the two GRPO variants occurred outside the literal category. Among cases where the rule-only model made another kind of error, full GRPO got <strong>216</strong> right. The reverse happened <strong>45</strong> times. That net gain of 171 accounts for roughly three quarters of the 224 additional correct outputs. The remaining 53 came from the balance of literal errors corrected and introduced. A count of literal words alone would miss most of the improvement.</p>
 <h2>Why this training design?</h2>
+<p><img style="width:100%" alt="Supervised tuning, rollout sampling, parallel rule and judge scoring, and policy updates" src="training.svg" /></p>
 <p><strong>Start with a small translator and a strong prompt.</strong> A 4B model fits a practical question for translation tools. Can a model small enough to run locally handle a phrase whose meaning depends on context? Even the base prompt explicitly asks for idiomatic English. This gives the untuned model the same task instructions and makes prompting alone a meaningful baseline.</p>
 <p><strong>Give both reinforcement learning runs the same starting point.</strong> SFT demonstrates the output format and shows how a German idiom can map to natural English. A single reference also leaves out many valid translations. Starting both GRPO variants from the same merged SFT checkpoint lets us compare rewards while holding that exposure fixed. LoRA limits the number of trainable weights. Its rank and the eight samples per prompt are implementation choices. We did not search for an optimal rank or group size.</p>
 <p><strong>Compare alternatives for one sentence.</strong> Group Relative Policy Optimization (GRPO) samples several answers to the same prompt and uses differences in their rewards to update the policy. That gives the model a learning signal when one candidate echoes the German wording and another conveys the meaning, without training a separate value network. Comparing candidates for the same source also keeps the sentence’s difficulty fixed.</p>
@@ -144,6 +178,10 @@ Team lead: @IuliiaZaitova</p>
 <h2>What changed during training</h2>
 <p>Every model receives the same instruction to translate idioms by meaning. Halo 1.3.0 trains rank-32 LoRA adapters (alpha 64) in two stages. First, two epochs of packed supervised learning at 0.0001 on a file of 1,302 examples. Then merge the adapter and run 200 steps of asynchronous GRPO at 0.000005 with eight completions per prompt on a separate file of 1,039 examples. Halo reserves 5% and 2% internally for SFT and GRPO evaluation respectively.</p>
 <p>The single-turn environment checks formatting, language, copying and length, scores character overlap and penalizes literal keywords. A second equally weighted term uses DeepSeek V4.1 Flash with reference access to score idiom meaning, sentence fidelity and fluency with weights 2, 1 and 0.5. Removing this term leaves the rule-only arm. The experiment isolates the contribution of the judge given the rules. A judge-only arm was not evaluated.</p>
+<h2>What the training curves show</h2>
+<p><img style="width:100%" alt="Training rewards in the full and rule-only runs across seeds 13, 14 and 15" src="rewards.svg" /></p>
+<p>Across the three seeds, full GRPO’s average reward rose from <strong>1.324</strong> in the first 20 steps to <strong>1.476</strong> in the last 20. The judge component rose from 0.702 to 0.818. Rule-only reward also rose, from 0.621 to 0.657, while its held-out accuracy stayed close to SFT. A rising reward curve alone would have given a misleading picture of translation quality.</p>
+<p>The six runs contribute 1,200 logged steps. Each line shows a trailing ten-step mean. Compare trends within each panel because the full reward adds a second term. <a href="https://github.com/IuliiaZaitova/halo/blob/work/idiom_rl_project/evidence/rewards.csv">Per-step values</a> · <a href="https://github.com/IuliiaZaitova/halo/blob/work/idiom_rl_project/scripts/figures.py">Figure generator</a></p>
 <h2>How far does it generalize?</h2>
 <p>We held out 142 idiom forms in 140 variant groups from supervised and RL training. “Unseen” refers to these project splits. Pretraining exposure is unknown. A correct answer can use either an English idiom or a plain paraphrase. The metric measures idiom meaning and can miss errors elsewhere in a sentence.</p>
 <table>
@@ -184,7 +222,7 @@ Team lead: @IuliiaZaitova</p>
 </table>
 <p>Gemma and GPT-OSS did not supply the reward. All judges evaluated the same outputs. Complete cases require labels for all models and draws within a judge. The natural subset identifies the source of the sentences. Automated judges scored these translations. </p>
 <p>Gemma accuracy was 73.68%, 72.50% and 73.12% for GRPO seeds 13–15 sharing one SFT initialization. The mean gain over base was 7.97 points. Intervals use 10,000 paired resamples of whole variant groups, averaging over sentences and keeping checkpoints fixed. They do not measure variation from retraining. Equal group weighting gives +8.86 points for seed 13.</p>
-<p>No normalized German sentence or annotated variant group overlapped between training and the unseen test. Similar templates do occur. As an exploratory check, we ranked each German source by its maximum character four-gram Jaccard similarity to training. Excluding the closest 33, 66 or 131 sentences left gains of 7.82, 7.12 and 6.15 points. This check cannot exclude semantic overlap. The original test remains unchanged. General instruction following and genuinely literal contexts remain untested.</p>
+<p>No normalized German sentence or annotated variant group overlapped between training and the unseen test. Similar templates do occur. As an exploratory check, we ranked each German source by its maximum character four-gram Jaccard similarity to training. Excluding the closest 33, 66 or 131 sentences left gains of 7.82, 7.12 and 6.15 points. This check cannot exclude semantic overlap. The original test remains unchanged. Genuinely literal uses of these expressions remain untested.</p>
 <h2>Blind review of 50 paired translations</h2>
 <p>One project member reviewed 100 outputs without model names, reference translations or automated verdicts. For each German sentence, the reviewer saw the target idiom and both translations in randomized order. Each output received its own rating. Correct includes idiomatic equivalents and accurate paraphrases. Literal means a word-for-word translation lost the meaning. Wrong covers other meaning errors. No pair was excluded as unsure.</p>
 <table>
@@ -249,8 +287,16 @@ Team lead: @IuliiaZaitova</p>
 </table>
 <p>Gemma accepted 14 outputs the reviewer rejected and rejected 10 the reviewer accepted. These discrepancies limit the interpretation of automatic scores. The earlier AI-labeled calibration file contributes no ratings here.</p>
 <p>We randomly sampled 50 unseen sentences without replacement, drew one shared generation seed per pair and retained identical outputs. The reviewer knew the study objective. Sampling details and aggregate confusion counts are in evidence/HUMAN.md and evidence/human.json.</p>
+<h2>Does specialization affect other skills?</h2>
+<p>The <a href="https://github.com/IuliiaZaitova/halo/blob/work/idiom_rl_project/retention.py">retention diagnostic</a> compares base and full GRPO on the same 125 prompts, with 25 each for instruction following, general knowledge, arithmetic, reasoning and tool selection. Greedy decoding uses the ordinary model chat template without the translation prompt. The scorer compares exact responses and parses tool names and arguments as JSON. It never executes a tool.</p>
+<p>The diagnostic records both losses (only base correct) and gains (only GRPO correct). Run <code>uv run retention.py</code> from the project directory with Modal configured, or <code>python retention.py --local</code> inside the Halo vLLM image on a GPU. The Modal version requests one H100 for up to 20 minutes. Inspect <code>retention-results.json</code> for the questions, answer keys and outputs.</p>
+<p>The idiom evaluation provides no evidence about performance on these prompts. This small, partly templated diagnostic can flag regressions. It cannot establish preservation of general capabilities or substitute for the organizers’ independent tests.</p>
+<h2>Practical use and deployment cost</h2>
+<p>For subtitling, a direct paraphrase like “he can’t really harm you” may be easier to fit on screen than an equally valid idiom. For translation review, present the German sentence next to the candidate so an editor can catch errors such as the grievance example. Apply the specialist to sentences already identified as figurative. A literal description of a cat leaving a bag may need a very different translation.</p>
+<p>The merged bf16 model takes about <strong>8 GB for weights</strong>. Inference also needs memory for the runtime, activations and attention cache. Only the 4B translator is needed to serve suggestions. The 31B judge runs during evaluation. No separate adapter server or paid judge request is needed to translate.</p>
+<p>The verification job took 948.47 seconds for base and 620.72 seconds for GRPO after the judge was cached, plus 2.52 seconds to restore the files. That is <strong>0.437 H100-hours</strong> for both evaluations combined. At an illustrative $4 per H100-hour, the GPU portion would cost about $1.75, excluding startup and storage. These times include judging and model loading. They do not measure translation-only latency or demonstrate a speedup.</p>
 <h2>Platforms used</h2>
-<p>Modal ran Halo SFT on one H100 and GRPO on two, with the trainer and rollout server on separate GPUs. The project ledger estimated $40.55 across training, evaluation and retries. OpenRouter served synthetic data generation, filtering, the reward and cross-judging for about $7.28 through the recorded test runs. These are development totals, not per-checkpoint prices.</p>
+<p>Modal ran Halo SFT on one H100 and GRPO on two, with the trainer and rollout server on separate GPUs. The project ledger estimated $40.55 across training, evaluation and retries. OpenRouter served synthetic data generation, filtering, the reward and cross-judging for about $7.28 through the recorded test runs. These development totals cover the earlier experiments and exclude the final local-judge rerun.</p>
 <h2>Models and dataset</h2>
 <ul>
 <li><a href="https://huggingface.co/izaitova/Qwen3-4B-Instruct-2507-idiom-grpo">Merged GRPO model</a> · bf16, approximately 8 GB</li>
@@ -258,6 +304,25 @@ Team lead: @IuliiaZaitova</p>
 <li><a href="https://huggingface.co/datasets/izaitova/halo-idiom-de-en">Data and attribution</a></li>
 </ul>
 <h2>Reproduction and sources</h2>
+<h3>Public evaluation without tokens</h3>
+<p>Run these commands from <code>idiom_rl_project</code> in the public Halo vLLM image on one H100. Public downloads require network access. The reported local scores used this path. The public GPU launcher below automates both runs on Modal.</p>
+<pre><code class="language-bash">python scripts/restore.py izaitova/halo-idiom-de-en
+sha256sum -c splits.sha256
+for model in Qwen/Qwen3-4B-Instruct-2507 izaitova/Qwen3-4B-Instruct-2507-idiom-grpo
+do
+  python scripts/eval.py --model &quot;$model&quot; --data data/test_unseen.jsonl --seeds 0 1 2 --temperature 0.7 --max-tokens 128
+done
+</code></pre>
+<h3>Retraining on local GPUs without provider credentials</h3>
+<p>On Linux with Docker, NVIDIA Container Toolkit, curl and the restored dataset, run <strong>one</strong> of these commands from the same directory. The scripts use the public Halo 1.3.0 Hopper and vLLM images, start with SFT and merge both adapters. Use an isolated GPU host. The containers share host networking and IPC. The rollout and judge endpoints bind to loopback.</p>
+<pre><code class="language-bash"># Two Hopper GPUs, training and rollout. Reproduce the rule-only setup.
+bash scripts/retrain_local.sh rules
+
+# Three Hopper GPUs. A separate local judge runs on the third GPU.
+bash scripts/retrain_local.sh local google/gemma-4-31B-it
+</code></pre>
+<p>The local judge is a substitute for the hosted DeepSeek reward. This changes the experiment. Keep these runs separate from the reported scores and use another judge for evaluation if training with Gemma. Set <code>SEED=14</code> or <code>SEED=15</code> to change the GRPO seed. The SFT seed stays fixed at 13. Configuration generation was tested on CPU. The local Docker training path has not been run end to end.</p>
+<h3>Original training and hosted evaluation</h3>
 <p>Run from the project directory. Verify the released files with <code>sha256sum -c splits.sha256</code>. For a code-only checkout, first run <code>python scripts/restore.py izaitova/halo-idiom-de-en</code> with the published dataset ID. Run <code>bash scripts/retrain.sh</code> with Modal configured and HF_TOKEN and OPENROUTER_API_KEY available. It creates fresh run directories. The two recipe files and Modal launchers specify the overrides.</p>
 <p>In the Halo vLLM environment, run the following for the base and again with the merged checkpoint path or Hub ID.</p>
 <pre><code class="language-bash">python scripts/eval.py --model Qwen/Qwen3-4B-Instruct-2507 --data data/test_unseen.jsonl --seeds 0 1 2 --temperature 0.7 --max-tokens 128 --judge-base-url https://openrouter.ai/api/v1 --judge-model google/gemma-4-31b-it
@@ -267,6 +332,7 @@ Team lead: @IuliiaZaitova</p>
 <h2>Public GPU verification</h2>
 <p>From idiom_rl_project, run <code>uv run verify_gpu.py</code> with an authenticated Modal profile. This requests one H100 with a one-hour sandbox timeout and no retries. It restores public splits by SHA-256, runs base and merged GRPO sequentially with the local Gemma judge in Halo's vLLM image, and writes halo-gpu.json. Each model must return 651 judgments per seed. The second run can reuse the downloaded judge. The script does not use a Hugging Face token, a paid judge endpoint or a private checkpoint volume. GPU usage is billable.</p></details><footer>Archived translations · No live model calls · Examples adapted from Wiktionary (CC BY-SA 4.0), Tatoeba (CC BY 2.0 FR) and DeepSeek-generated pairs. Individual credits appear with each example. Dataset CC BY-SA 4.0.</footer></main>
 <script>
+function jumpTo(file){document.getElementById('study').open=true;document.querySelector('#study img[src="'+file+'"]').scrollIntoView({block:'center'})}
 const data=DATA_HERE;
 const $=id=>document.getElementById(id), names=['Base','SFT','Rule GRPO','Full GRPO'],good=l=>['figurative','paraphrase'].includes(l);
 names.forEach((name,i)=>{let a=data.flatMap(x=>x[5].map(t=>t[i][1])),p=100*a.filter(good).length/a.length,l=100*a.filter(x=>x==='literal').length/a.length;
@@ -332,4 +398,5 @@ $('moreCase').onclick=()=>{current=(current+1)%pairs.length;drawCase()};
 $('pair').onchange=matrix;matrix();
 $('blind').addEventListener('click',()=>{$('paths').hidden=hidden});
 }
+if(location.hash==='#study'){$('study').open=true;$('study').scrollIntoView()}
 </script></html>

@@ -5,7 +5,7 @@
 """Update only the Space writeup, explorer and SVG. Reuse its existing blinded examples."""
 from datetime import datetime, timezone
 from pathlib import Path
-import hashlib, json, re, subprocess, tempfile, shutil
+import hashlib, json, re
 from huggingface_hub import HfApi, hf_hub_download, CommitOperationAdd
 
 ROOT=Path(__file__).resolve().parent
@@ -24,9 +24,17 @@ def build(old):
     template=(ROOT/'scripts/explorer.html').read_text()
     if template.count('DATA_HERE')!=1:raise ValueError('Wrong template version')
     index=template.replace('DATA_HERE',text[start:start+n])
-    md=(ROOT/'README.md').read_text().replace('](evidence/gpu-verification.json)','](https://github.com/IuliiaZaitova/halo/blob/work/idiom_rl_project/evidence/gpu-verification.json)').replace('](evidence/error-paths.svg)','](error-paths.svg)')
+    md=(ROOT/'README.md').read_text()
+    for item in ['evidence/gpu-verification.json','evidence/rewards.csv','scripts/figures.py','retention.py']:
+        md=md.replace(']('+item+')','](https://github.com/IuliiaZaitova/halo/blob/work/idiom_rl_project/'+item+')')
+    for svg in FIGURES:
+        md=md.replace('](evidence/'+svg+')',']('+svg+')')
+    md=md.replace('](#reproduction-and-sources)','](https://github.com/IuliiaZaitova/halo/tree/work/idiom_rl_project#reproduction-and-sources)')
     front,_=split_card(old['README.md'])
-    return {'README.md':(front+md).encode(),'index.html':index.encode(),'error-paths.svg':(ROOT/'evidence/error-paths.svg').read_bytes()}
+    return {'README.md':(front+md).encode(),'index.html':index.encode(),
+            **{name:(ROOT/'evidence'/name).read_bytes() for name in FIGURES}}
+
+FIGURES=['error-paths.svg','training.svg','rewards.svg']
 
 def split_card(raw):
     text=raw.decode('utf-8-sig').replace('\r\n','\n')
@@ -38,63 +46,35 @@ def split_card(raw):
         raise SystemExit('Space uses a different entry page. No changes written.')
     return front,text[match.end():]
 
-def merge(name,current,new):
-    # The original release folder is normally next to the halo-final clone.
-    for folder in (ROOT.parents[1]/'space', ROOT/'space'):
-        base=folder/name
-        if not base.is_file() or hashlib.sha256(base.read_bytes()).hexdigest()!=ORIGINAL[name]:
-            continue
-        if not shutil.which('git'):break
-        with tempfile.TemporaryDirectory() as tmp:
-            a,b,c=[Path(tmp)/v for v in ['live','original','study']]
-            for dest,raw in [(a,current),(b,base.read_bytes()),(c,new)]:
-                dest.write_bytes(raw.replace(b'\r\n',b'\n'))
-            run=subprocess.run(['git','merge-file','-p',str(a),str(b),str(c)],capture_output=True)
-            if run.returncode==0:return run.stdout
-    return None
-
 def plan(old):
     desired=build(old)
     planned={}
-    for name in ['README.md','index.html']:
-        current=old[name]
-        new=desired[name]
-        if current==new:continue
-        sha=hashlib.sha256(current.replace(b'\r\n',b'\n')).hexdigest()
-        if sha==ORIGINAL[name]:
-            planned[name]=new
-            continue
-        print(name,'differs from the original upload.')
-        if name=='README.md':
-            front,body=split_card(current)
-            if hashlib.sha256(body.strip().encode()).hexdigest()=='791e980e6c18b58ae07f7426b613b5affad1948e91308846cadac54f6d128745':
-                planned[name]=new
-                continue
-        merged=merge(name,current,new)
-        if merged is not None:
-            print('Preserving non-overlapping edits in',name)
-            planned[name]=merged
-            continue
-        if name=='README.md':
-            if '## Why train on meaning?' not in body and '<!-- halo-study-v2 -->' not in body:
-                section=new.decode().split('## Why train on meaning?',1)[1].split('## Error breakdown across training conditions',1)[0]
-                planned[name]=current+b'\n\n<!-- halo-study-v2 -->\n## Why train on meaning?'+section.encode()
-                print('Keeping the existing card and appending the new study section.')
+    for name in FIGURES:
+        if name in old and old[name]!=desired[name]:
+            raise SystemExit('Existing figure differs: '+name+'. No changes written.')
+        planned[name]=desired[name]
+    if old['README.md']!=desired['README.md']:
+        _,body=split_card(old['README.md'])
+        if hashlib.sha256(body.strip().encode()).hexdigest() in ['791e980e6c18b58ae07f7426b613b5affad1948e91308846cadac54f6d128745', 'c5a3f4fb3d7ad9b731d44a597b49693dd0d4563e123ee7af45c38c7937e79d34']:
+            planned['README.md']=desired['README.md']
+        elif '<!-- halo-v3 -->' not in body:
+            print('Custom card preserved. Adding a link to the expanded study.')
+            planned['README.md']=old['README.md']+b'\n\n<!-- halo-v3 -->\n[Expanded study with error analysis, reward curves and replication guide](https://github.com/IuliiaZaitova/halo/tree/work/idiom_rl_project)\n'
+    home=old['index.html']
+    if home!=desired['index.html']:
+        if hashlib.sha256(home.replace(b'\r\n',b'\n')).hexdigest() in (ORIGINAL['index.html'],'9afa10fc33e36ed98b12910d0fa52759ab38621de95175a26ef47d168182044a'):
+            planned['index.html']=desired['index.html']
         else:
-            page='halo-study-v2.html'
-            if page in old and old[page]!=new:
-                raise SystemExit('Separate study page has edits. No changes written.')
-            planned[page]=new
-            if b'<!-- halo-study-v2 -->' not in current:
-                if current.count(b'<main>')!=1:
-                    raise SystemExit('Different page layout. No changes written.')
-                link=b'<!-- halo-study-v2 --><p style="padding:14px;background:#d4e9e4"><a href="halo-study-v2.html">Explore matched translation errors and read the full study &rarr;</a></p>'
-                planned[name]=current.replace(b'<main>',b'<main>'+link,1)
-                print('Keeping the existing homepage and linking a separate study page.')
-    svg='error-paths.svg'
-    if svg in old and old[svg]!=desired[svg]:
-        raise SystemExit('Existing chart has edits. No changes written.')
-    planned[svg]=desired[svg]
+            print('Keeping custom homepage and linking the expanded explorer.')
+            page='halo-study-v3.html'
+            if page in old and old[page]!=desired['index.html']:
+                raise SystemExit('Edited study page detected. No changes written.')
+            planned[page]=desired['index.html']
+            if b'<!-- halo-v3 -->' not in home:
+                if home.count(b'<main>')!=1:
+                    raise SystemExit('Unexpected homepage structure. No changes written.')
+                link=b'<!-- halo-v3 --><p style="padding:14px;background:#d4e9e4"><a href="halo-study-v3.html#study">Full study, training diagram and reward curves &rarr;</a></p>'
+                planned['index.html']=home.replace(b'<main>',b'<main>'+link,1)
     return {k:v for k,v in planned.items() if old.get(k)!=v}
 
 def main():
@@ -104,14 +84,14 @@ def main():
     info=api.repo_info(**opts)
     def read(rev,name):
         return Path(hf_hub_download(**opts,revision=rev,filename=name)).read_bytes()
-    old={x.rfilename:read(info.sha,x.rfilename) for x in info.siblings if x.rfilename in [*ORIGINAL,'error-paths.svg','halo-study-v2.html']}
+    old={x.rfilename:read(info.sha,x.rfilename) for x in info.siblings if x.rfilename in [*ORIGINAL,*FIGURES,'halo-study-v3.html']}
     files=plan(old)
     if not files:
         print('Study already up to date.');return
     print('Updating',', '.join(files),'on top of',info.sha)
     if datetime.now(timezone.utc)>=datetime(2026,12,14,7,59,tzinfo=timezone.utc):
         raise SystemExit('Halo cutoff reached. No changes written.')
-    result=api.create_commit(**opts,parent_commit=info.sha,commit_message='Explain training choices and explore matched idiom errors',
+    result=api.create_commit(**opts,parent_commit=info.sha,commit_message='Add training diagram, six reward curves and deployment analysis',
                              operations=[CommitOperationAdd(path_in_repo=k,path_or_fileobj=v) for k,v in files.items()])
     for k,v in files.items():
         if read(result.oid,k)!=v:raise RuntimeError('Check upload of '+k)

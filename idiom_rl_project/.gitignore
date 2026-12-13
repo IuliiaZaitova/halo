@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+data/
+checkpoints/
+logs/
+eval_out/
+retention-results.json
+halo-gpu.json

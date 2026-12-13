@@ -3,6 +3,14 @@
 **White Circle Halo · ft-hf · German → English · Qwen3-4B-Instruct-2507**  
 Team lead: @IuliiaZaitova
 
+**Can a translator make fewer literal mistakes and still get worse?** On German idioms, supervised fine-tuning did exactly that. Literal errors fell from 22.63% to 10.24%, yet meaning accuracy fell from 65.13% to 62.01%. Other meaning errors more than doubled. Some of them sounded perfectly natural in English.
+
+We trained Qwen3 4B with Halo to compare alternative translations of the same sentence. Adding a meaning judge to rule-based reinforcement learning improved accuracy by **11.47 percentage points over rules alone** in the hosted study. In a separate H100 rerun of the public checkpoints, accuracy rose from **65.95% to 74.40%** over the base model. The evaluation covers 651 sentences from 140 idiom groups held out of post-training.
+
+[Explore the translations](https://huggingface.co/spaces/izaitova/halo-idiom-rl) · [Try the model](https://huggingface.co/izaitova/Qwen3-4B-Instruct-2507-idiom-grpo) · [Reproduce the scores](#reproduction-and-sources)
+
+![Hosted evaluation showing the error mix for each training condition and the fate of literal base outputs](evidence/error-paths.svg)
+
 ## Final GPU rerun
 
 The public checkpoints reproduced the improvement on one H100. Local Gemma 4 31B scored all 3,906 outputs. Across the same 651 sentences and three generation seeds, GRPO preserved the meaning **165 more times** than base. Each sentence appears in three draws.
@@ -14,11 +22,17 @@ The public checkpoints reproduced the improvement on one H100. Local Gemma 4 31B
 
 The final manifest uses the local evaluation (+8.449 points). The [seed summaries](evidence/gpu-verification.json) include timing and counts. The earlier hosted study provides the comparisons across training conditions and the confidence intervals. Those intervals apply only to that earlier run.
 
-## Original hosted study
+## Three ways meaning can go wrong
 
-*Tom ließ die Katze aus dem Sack.* The base model wrote “Tom took the cat out of the bag.” After training, it wrote “Tom let the cat out of the bag.” One verb separates a description of a physical action from revealing a secret. Both outputs come from sampling seed 0.
+These are archived outputs from generation seed 0. The examples illustrate different errors. The full evaluation below measures how often they occur.
 
-A translator can stop making literal errors and still get worse. Supervised tuning cut literal translations from 22.63% to 10.24%, but other meaning errors rose from 12.24% to 27.75%. Adding a meaning judge to reinforcement learning recovered much of that loss and pushed accuracy above the original model.
+| Source | Base | Full GRPO | What changed |
+|---|---|---|---|
+| *Tom ließ die Katze aus dem Sack.* | “Tom took the cat out of the bag.” | “Tom let the cat out of the bag.” | One verb separates a physical action from revealing a secret. |
+| *Es war nicht der Rede wert.* | “It was worth nothing.” | “It wasn't worth mentioning.” | The speaker downplays an event. The base model instead calls it worthless. |
+| *… jeder mit jemandem ein Hühnchen zu rupfen hat …* | “… everyone has a grudge against someone else …” | “… everyone has something to hide from someone …” | A regression. A grievance becomes a secret. All three judges rejected the fluent GRPO answer. |
+
+The third example matters for deployment. If a translation already sounds natural, the reader may have little reason to question it. A useful evaluation needs to count these quiet changes of meaning alongside conspicuous literal errors.
 
 ## Why train on meaning?
 
@@ -36,13 +50,13 @@ This synthetic example comes from the held-out set (14adcac6447b). It illustrate
 
 ## What happened to individual translations?
 
-![Error breakdown across four training conditions and outcomes for the 442 literal base translations](evidence/error-paths.svg)
-
 We paired outputs by German sentence and sampling seed in the original hosted study. Of **442 literal base outputs**, supervised fine-tuning (SFT) produced 149 correct translations, 131 literal translations and 162 other errors. Full GRPO got 204 of those same cases right. These comparisons describe sampled outputs. A different seed can yield a different answer for the same sentence.
 
 The largest change between the two GRPO variants occurred outside the literal category. Among cases where the rule-only model made another kind of error, full GRPO got **216** right. The reverse happened **45** times. That net gain of 171 accounts for roughly three quarters of the 224 additional correct outputs. The remaining 53 came from the balance of literal errors corrected and introduced. A count of literal words alone would miss most of the improvement.
 
 ## Why this training design?
+
+![Supervised tuning, rollout sampling, parallel rule and judge scoring, and policy updates](evidence/training.svg)
 
 **Start with a small translator and a strong prompt.** A 4B model fits a practical question for translation tools. Can a model small enough to run locally handle a phrase whose meaning depends on context? Even the base prompt explicitly asks for idiomatic English. This gives the untuned model the same task instructions and makes prompting alone a meaningful baseline.
 
@@ -73,6 +87,14 @@ Every model receives the same instruction to translate idioms by meaning. Halo 1
 
 The single-turn environment checks formatting, language, copying and length, scores character overlap and penalizes literal keywords. A second equally weighted term uses DeepSeek V4.1 Flash with reference access to score idiom meaning, sentence fidelity and fluency with weights 2, 1 and 0.5. Removing this term leaves the rule-only arm. The experiment isolates the contribution of the judge given the rules. A judge-only arm was not evaluated.
 
+## What the training curves show
+
+![Training rewards in the full and rule-only runs across seeds 13, 14 and 15](evidence/rewards.svg)
+
+Across the three seeds, full GRPO’s average reward rose from **1.324** in the first 20 steps to **1.476** in the last 20. The judge component rose from 0.702 to 0.818. Rule-only reward also rose, from 0.621 to 0.657, while its held-out accuracy stayed close to SFT. A rising reward curve alone would have given a misleading picture of translation quality.
+
+The six runs contribute 1,200 logged steps. Each line shows a trailing ten-step mean. Compare trends within each panel because the full reward adds a second term. [Per-step values](evidence/rewards.csv) · [Figure generator](scripts/figures.py)
+
 ## How far does it generalize?
 
 We held out 142 idiom forms in 140 variant groups from supervised and RL training. “Unseen” refers to these project splits. Pretraining exposure is unknown. A correct answer can use either an English idiom or a plain paraphrase. The metric measures idiom meaning and can miss errors elsewhere in a sentence.
@@ -88,7 +110,7 @@ Gemma and GPT-OSS did not supply the reward. All judges evaluated the same outpu
 
 Gemma accuracy was 73.68%, 72.50% and 73.12% for GRPO seeds 13–15 sharing one SFT initialization. The mean gain over base was 7.97 points. Intervals use 10,000 paired resamples of whole variant groups, averaging over sentences and keeping checkpoints fixed. They do not measure variation from retraining. Equal group weighting gives +8.86 points for seed 13.
 
-No normalized German sentence or annotated variant group overlapped between training and the unseen test. Similar templates do occur. As an exploratory check, we ranked each German source by its maximum character four-gram Jaccard similarity to training. Excluding the closest 33, 66 or 131 sentences left gains of 7.82, 7.12 and 6.15 points. This check cannot exclude semantic overlap. The original test remains unchanged. General instruction following and genuinely literal contexts remain untested.
+No normalized German sentence or annotated variant group overlapped between training and the unseen test. Similar templates do occur. As an exploratory check, we ranked each German source by its maximum character four-gram Jaccard similarity to training. Excluding the closest 33, 66 or 131 sentences left gains of 7.82, 7.12 and 6.15 points. This check cannot exclude semantic overlap. The original test remains unchanged. Genuinely literal uses of these expressions remain untested.
 
 ## Blind review of 50 paired translations
 
@@ -113,9 +135,25 @@ Gemma accepted 14 outputs the reviewer rejected and rejected 10 the reviewer acc
 
 We randomly sampled 50 unseen sentences without replacement, drew one shared generation seed per pair and retained identical outputs. The reviewer knew the study objective. Sampling details and aggregate confusion counts are in evidence/HUMAN.md and evidence/human.json.
 
+## Does specialization affect other skills?
+
+The [retention diagnostic](retention.py) compares base and full GRPO on the same 125 prompts, with 25 each for instruction following, general knowledge, arithmetic, reasoning and tool selection. Greedy decoding uses the ordinary model chat template without the translation prompt. The scorer compares exact responses and parses tool names and arguments as JSON. It never executes a tool.
+
+The diagnostic records both losses (only base correct) and gains (only GRPO correct). Run `uv run retention.py` from the project directory with Modal configured, or `python retention.py --local` inside the Halo vLLM image on a GPU. The Modal version requests one H100 for up to 20 minutes. Inspect `retention-results.json` for the questions, answer keys and outputs.
+
+The idiom evaluation provides no evidence about performance on these prompts. This small, partly templated diagnostic can flag regressions. It cannot establish preservation of general capabilities or substitute for the organizers’ independent tests.
+
+## Practical use and deployment cost
+
+For subtitling, a direct paraphrase like “he can’t really harm you” may be easier to fit on screen than an equally valid idiom. For translation review, present the German sentence next to the candidate so an editor can catch errors such as the grievance example. Apply the specialist to sentences already identified as figurative. A literal description of a cat leaving a bag may need a very different translation.
+
+The merged bf16 model takes about **8 GB for weights**. Inference also needs memory for the runtime, activations and attention cache. Only the 4B translator is needed to serve suggestions. The 31B judge runs during evaluation. No separate adapter server or paid judge request is needed to translate.
+
+The verification job took 948.47 seconds for base and 620.72 seconds for GRPO after the judge was cached, plus 2.52 seconds to restore the files. That is **0.437 H100-hours** for both evaluations combined. At an illustrative $4 per H100-hour, the GPU portion would cost about $1.75, excluding startup and storage. These times include judging and model loading. They do not measure translation-only latency or demonstrate a speedup.
+
 ## Platforms used
 
-Modal ran Halo SFT on one H100 and GRPO on two, with the trainer and rollout server on separate GPUs. The project ledger estimated $40.55 across training, evaluation and retries. OpenRouter served synthetic data generation, filtering, the reward and cross-judging for about $7.28 through the recorded test runs. These are development totals, not per-checkpoint prices.
+Modal ran Halo SFT on one H100 and GRPO on two, with the trainer and rollout server on separate GPUs. The project ledger estimated $40.55 across training, evaluation and retries. OpenRouter served synthetic data generation, filtering, the reward and cross-judging for about $7.28 through the recorded test runs. These development totals cover the earlier experiments and exclude the final local-judge rerun.
 
 ## Models and dataset
 
@@ -124,6 +162,35 @@ Modal ran Halo SFT on one H100 and GRPO on two, with the trainer and rollout ser
 - [Data and attribution](https://huggingface.co/datasets/izaitova/halo-idiom-de-en)
 
 ## Reproduction and sources
+
+### Public evaluation without tokens
+
+Run these commands from `idiom_rl_project` in the public Halo vLLM image on one H100. Public downloads require network access. The reported local scores used this path. The public GPU launcher below automates both runs on Modal.
+
+```bash
+python scripts/restore.py izaitova/halo-idiom-de-en
+sha256sum -c splits.sha256
+for model in Qwen/Qwen3-4B-Instruct-2507 izaitova/Qwen3-4B-Instruct-2507-idiom-grpo
+do
+  python scripts/eval.py --model "$model" --data data/test_unseen.jsonl --seeds 0 1 2 --temperature 0.7 --max-tokens 128
+done
+```
+
+### Retraining on local GPUs without provider credentials
+
+On Linux with Docker, NVIDIA Container Toolkit, curl and the restored dataset, run **one** of these commands from the same directory. The scripts use the public Halo 1.3.0 Hopper and vLLM images, start with SFT and merge both adapters. Use an isolated GPU host. The containers share host networking and IPC. The rollout and judge endpoints bind to loopback.
+
+```bash
+# Two Hopper GPUs, training and rollout. Reproduce the rule-only setup.
+bash scripts/retrain_local.sh rules
+
+# Three Hopper GPUs. A separate local judge runs on the third GPU.
+bash scripts/retrain_local.sh local google/gemma-4-31B-it
+```
+
+The local judge is a substitute for the hosted DeepSeek reward. This changes the experiment. Keep these runs separate from the reported scores and use another judge for evaluation if training with Gemma. Set `SEED=14` or `SEED=15` to change the GRPO seed. The SFT seed stays fixed at 13. Configuration generation was tested on CPU. The local Docker training path has not been run end to end.
+
+### Original training and hosted evaluation
 
 Run from the project directory. Verify the released files with `sha256sum -c splits.sha256`. For a code-only checkout, first run `python scripts/restore.py izaitova/halo-idiom-de-en` with the published dataset ID. Run `bash scripts/retrain.sh` with Modal configured and HF_TOKEN and OPENROUTER_API_KEY available. It creates fresh run directories. The two recipe files and Modal launchers specify the overrides.
 
