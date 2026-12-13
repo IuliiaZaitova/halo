@@ -32,7 +32,7 @@ Halo, Qwen3, Wiktionary and Tatoeba. Links and attributions appear in the writeu
 
 ## Limits
 
-Mostly synthetic examples. Automatic judgments. General capabilities remain untested.
+Mostly synthetic examples. Automatic judgments. On 125 diagnostic prompts, strict passes rose from 74 to 78, while instruction following fell from 10/25 to 8/25. Arithmetic exact matches rose from 0/25 to 5/25, but correct final numbers fell from 25/25 to 22/25 in a post hoc check.
 
 ## Acknowledgment
 

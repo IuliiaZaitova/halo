@@ -1,0 +1,7 @@
+{
+  "instructions": {"n": 25, "base": 10, "grpo": 8, "losses": 4, "gains": 2},
+  "knowledge": {"n": 25, "base": 25, "grpo": 25, "losses": 0, "gains": 0},
+  "math": {"n": 25, "base": 0, "grpo": 5, "losses": 0, "gains": 5},
+  "reasoning": {"n": 25, "base": 14, "grpo": 15, "losses": 0, "gains": 1},
+  "tools": {"n": 25, "base": 25, "grpo": 25, "losses": 0, "gains": 0}
+}

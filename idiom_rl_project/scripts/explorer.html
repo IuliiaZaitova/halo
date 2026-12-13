@@ -288,9 +288,93 @@ Team lead: @IuliiaZaitova</p>
 <p>Gemma accepted 14 outputs the reviewer rejected and rejected 10 the reviewer accepted. These discrepancies limit the interpretation of automatic scores. The earlier AI-labeled calibration file contributes no ratings here.</p>
 <p>We randomly sampled 50 unseen sentences without replacement, drew one shared generation seed per pair and retained identical outputs. The reviewer knew the study objective. Sampling details and aggregate confusion counts are in evidence/HUMAN.md and evidence/human.json.</p>
 <h2>Does specialization affect other skills?</h2>
-<p>The <a href="https://github.com/IuliiaZaitova/halo/blob/work/idiom_rl_project/retention.py">retention diagnostic</a> compares base and full GRPO on the same 125 prompts, with 25 each for instruction following, general knowledge, arithmetic, reasoning and tool selection. Greedy decoding uses the ordinary model chat template without the translation prompt. The scorer compares exact responses and parses tool names and arguments as JSON. It never executes a tool.</p>
-<p>The diagnostic records both losses (only base correct) and gains (only GRPO correct). Run <code>uv run retention.py</code> from the project directory with Modal configured, or <code>python retention.py --local</code> inside the Halo vLLM image on a GPU. The Modal version requests one H100 for up to 20 minutes. Inspect <code>retention-results.json</code> for the questions, answer keys and outputs.</p>
-<p>The idiom evaluation provides no evidence about performance on these prompts. This small, partly templated diagnostic can flag regressions. It cannot establish preservation of general capabilities or substitute for the organizers’ independent tests.</p>
+<p>On a separate <a href="https://github.com/IuliiaZaitova/halo/blob/work/idiom_rl_project/retention.py">125-prompt diagnostic</a>, the base model passed <strong>74/125 (59.2%)</strong> and GRPO passed <strong>78/125 (62.4%)</strong>. GRPO passed eight prompts that the base model missed and missed four that the base model passed. All four losses occurred in instruction following.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th style="text-align: right;">Base</th>
+<th style="text-align: right;">Full GRPO</th>
+<th style="text-align: right;">Gains</th>
+<th style="text-align: right;">Losses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction following</td>
+<td style="text-align: right;">10/25</td>
+<td style="text-align: right;">8/25</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>General knowledge</td>
+<td style="text-align: right;">25/25</td>
+<td style="text-align: right;">25/25</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Arithmetic</td>
+<td style="text-align: right;">0/25</td>
+<td style="text-align: right;">5/25</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Reasoning</td>
+<td style="text-align: right;">14/25</td>
+<td style="text-align: right;">15/25</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Tool selection and arguments</td>
+<td style="text-align: right;">25/25</td>
+<td style="text-align: right;">25/25</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>74/125</strong></td>
+<td style="text-align: right;"><strong>78/125</strong></td>
+<td style="text-align: right;"><strong>8</strong></td>
+<td style="text-align: right;"><strong>4</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What changed on individual prompts?</strong> Twice GRPO chose the wrong words. Twice it sorted the words correctly but inserted spaces after commas despite an explicit instruction to omit them. Both instruction gains came from extracting initials. Outside arithmetic, the base model passed 74/100 and GRPO passed 73/100.</p>
+<p><strong>Does the arithmetic score measure calculation or formatting?</strong> The prompts ask for a bare integer. For example, an answer ending in <code>Output: 192</code> fails even when the key is <code>192</code>. We checked all 25 keys and examined the <a href="https://github.com/IuliiaZaitova/halo/blob/work/idiom_rl_project/evidence/math-audit.json">final numbers and formatting</a> after seeing the strict results.</p>
+<table>
+<thead>
+<tr>
+<th>Arithmetic check</th>
+<th style="text-align: right;">Base</th>
+<th style="text-align: right;">Full GRPO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bare integer, right or wrong</td>
+<td style="text-align: right;">0/25</td>
+<td style="text-align: right;">8/25</td>
+</tr>
+<tr>
+<td>Correct final number, allowing extra text</td>
+<td style="text-align: right;">25/25</td>
+<td style="text-align: right;">22/25</td>
+</tr>
+<tr>
+<td>Correct bare integer (original score)</td>
+<td style="text-align: right;">0/25</td>
+<td style="text-align: right;">5/25</td>
+</tr>
+</tbody>
+</table>
+<p>All three wrong numbers came from elapsed-time questions. Replacing only the arithmetic score with the exploratory final-number check reverses the overall comparison to <strong>99/125 base vs 95/125 GRPO</strong>. The strict gain therefore depends on formatting. The small, partly templated samples and perfect scores on knowledge and tool selection limit what we can conclude about broader skills.</p>
+<p>Both checkpoints used their ordinary chat templates without the translation instruction, one greedy completion per prompt and a 128-token cap. Strict scoring requires exact text after trimming outer whitespace, except for tool calls, which are parsed as JSON and never executed.</p>
+<p><a href="https://github.com/IuliiaZaitova/halo/blob/work/idiom_rl_project/evidence/retention.json">Reported counts</a> · <a href="https://github.com/IuliiaZaitova/halo/blob/work/idiom_rl_project/audit_retention.py">Offline audit</a>. Run <code>uv run retention.py</code> with Modal configured or <code>python retention.py --local</code> inside the Halo vLLM image on a GPU. The Modal version requests one H100 for up to 20 minutes. To inspect an existing run, use <code>python audit_retention.py retention-results.json</code> without a GPU. Append a second path to export the arithmetic audit with zero-based row indices.</p>
 <h2>Practical use and deployment cost</h2>
 <p>For subtitling, a direct paraphrase like “he can’t really harm you” may be easier to fit on screen than an equally valid idiom. For translation review, present the German sentence next to the candidate so an editor can catch errors such as the grievance example. Apply the specialist to sentences already identified as figurative. A literal description of a cat leaving a bag may need a very different translation.</p>
 <p>The merged bf16 model takes about <strong>8 GB for weights</strong>. Inference also needs memory for the runtime, activations and attention cache. Only the 4B translator is needed to serve suggestions. The 31B judge runs during evaluation. No separate adapter server or paid judge request is needed to translate.</p>

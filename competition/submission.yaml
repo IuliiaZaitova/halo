@@ -52,6 +52,8 @@ builds_on:
 - https://tatoeba.org/
 writeup: https://huggingface.co/spaces/izaitova/halo-idiom-rl
 artifacts:
+- idiom_rl_project/evidence/retention.json
+- idiom_rl_project/evidence/math-audit.json
 - idiom_rl_project/evidence/gpu-verification.json
 - idiom_rl_project/evidence/RESULTS.md
 - idiom_rl_project/evidence/HUMAN.md
@@ -59,8 +61,9 @@ agents:
 - name: Codex
   model: GPT-6
 notes: Public rerun on one H100. Restore took 2.52 s, base 948.47 s, GRPO 620.72 s with cached judge. Command minutes rounded up for GRPO. The Space reports the earlier hosted evaluation.
-limitations: Mostly synthetic data. One blinded reviewer and an inconclusive human sample. General capabilities remain untested.
+limitations: Mostly synthetic data. One blinded reviewer and an inconclusive human sample. The small diagnostic showed lower instruction scores and arithmetic results sensitive to formatting.
 extra:
+  retention: "Base vs GRPO, strict 74/125 vs 78/125, instructions 10/25 vs 8/25, arithmetic strict 0/25 vs 5/25, post hoc correct final numbers 25/25 vs 22/25"
   gpu_gain_pp: "8.449"
   local_literal_rates: "22.22% base, 6.30% GRPO"
   hosted_ima: "65.13% base, 73.68% GRPO"

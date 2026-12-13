@@ -25,7 +25,7 @@ def build(old):
     if template.count('DATA_HERE')!=1:raise ValueError('Wrong template version')
     index=template.replace('DATA_HERE',text[start:start+n])
     md=(ROOT/'README.md').read_text()
-    for item in ['evidence/gpu-verification.json','evidence/rewards.csv','scripts/figures.py','retention.py']:
+    for item in ['evidence/math-audit.json','evidence/retention.json','audit_retention.py','evidence/gpu-verification.json','evidence/rewards.csv','scripts/figures.py','retention.py']:
         md=md.replace(']('+item+')','](https://github.com/IuliiaZaitova/halo/blob/work/idiom_rl_project/'+item+')')
     for svg in FIGURES:
         md=md.replace('](evidence/'+svg+')',']('+svg+')')
@@ -55,19 +55,19 @@ def plan(old):
         planned[name]=desired[name]
     if old['README.md']!=desired['README.md']:
         _,body=split_card(old['README.md'])
-        if hashlib.sha256(body.strip().encode()).hexdigest() in ['791e980e6c18b58ae07f7426b613b5affad1948e91308846cadac54f6d128745', 'c5a3f4fb3d7ad9b731d44a597b49693dd0d4563e123ee7af45c38c7937e79d34']:
+        if hashlib.sha256(body.strip().encode()).hexdigest() in ['b0c44321202a6a2c8bdba4b2185eb73b4c85e10df81e8fb61a9181c0e4c6032b', '791e980e6c18b58ae07f7426b613b5affad1948e91308846cadac54f6d128745', 'c5a3f4fb3d7ad9b731d44a597b49693dd0d4563e123ee7af45c38c7937e79d34']:
             planned['README.md']=desired['README.md']
         elif '<!-- halo-v3 -->' not in body:
             print('Custom card preserved. Adding a link to the expanded study.')
             planned['README.md']=old['README.md']+b'\n\n<!-- halo-v3 -->\n[Expanded study with error analysis, reward curves and replication guide](https://github.com/IuliiaZaitova/halo/tree/work/idiom_rl_project)\n'
     home=old['index.html']
     if home!=desired['index.html']:
-        if hashlib.sha256(home.replace(b'\r\n',b'\n')).hexdigest() in (ORIGINAL['index.html'],'9afa10fc33e36ed98b12910d0fa52759ab38621de95175a26ef47d168182044a'):
+        if hashlib.sha256(home.replace(b'\r\n',b'\n')).hexdigest() in (ORIGINAL['index.html'],'125bb4f3134ea3b6d187b9a38de8e9da95a264cb9599be8b54751f29dedba132','9afa10fc33e36ed98b12910d0fa52759ab38621de95175a26ef47d168182044a'):
             planned['index.html']=desired['index.html']
         else:
             print('Keeping custom homepage and linking the expanded explorer.')
             page='halo-study-v3.html'
-            if page in old and old[page]!=desired['index.html']:
+            if page in old and old[page]!=desired['index.html'] and hashlib.sha256(old[page]).hexdigest()!='125bb4f3134ea3b6d187b9a38de8e9da95a264cb9599be8b54751f29dedba132':
                 raise SystemExit('Edited study page detected. No changes written.')
             planned[page]=desired['index.html']
             if b'<!-- halo-v3 -->' not in home:
@@ -91,7 +91,7 @@ def main():
     print('Updating',', '.join(files),'on top of',info.sha)
     if datetime.now(timezone.utc)>=datetime(2026,12,14,7,59,tzinfo=timezone.utc):
         raise SystemExit('Halo cutoff reached. No changes written.')
-    result=api.create_commit(**opts,parent_commit=info.sha,commit_message='Add training diagram, six reward curves and deployment analysis',
+    result=api.create_commit(**opts,parent_commit=info.sha,commit_message='Report paired general capability diagnostic and instruction regressions',
                              operations=[CommitOperationAdd(path_in_repo=k,path_or_fileobj=v) for k,v in files.items()])
     for k,v in files.items():
         if read(result.oid,k)!=v:raise RuntimeError('Check upload of '+k)

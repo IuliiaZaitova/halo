@@ -137,11 +137,32 @@ We randomly sampled 50 unseen sentences without replacement, drew one shared gen
 
 ## Does specialization affect other skills?
 
-The [retention diagnostic](retention.py) compares base and full GRPO on the same 125 prompts, with 25 each for instruction following, general knowledge, arithmetic, reasoning and tool selection. Greedy decoding uses the ordinary model chat template without the translation prompt. The scorer compares exact responses and parses tool names and arguments as JSON. It never executes a tool.
+On a separate [125-prompt diagnostic](retention.py), the base model passed **74/125 (59.2%)** and GRPO passed **78/125 (62.4%)**. GRPO passed eight prompts that the base model missed and missed four that the base model passed. All four losses occurred in instruction following.
 
-The diagnostic records both losses (only base correct) and gains (only GRPO correct). Run `uv run retention.py` from the project directory with Modal configured, or `python retention.py --local` inside the Halo vLLM image on a GPU. The Modal version requests one H100 for up to 20 minutes. Inspect `retention-results.json` for the questions, answer keys and outputs.
+| Category | Base | Full GRPO | Gains | Losses |
+|---|---:|---:|---:|---:|
+| Instruction following | 10/25 | 8/25 | 2 | 4 |
+| General knowledge | 25/25 | 25/25 | 0 | 0 |
+| Arithmetic | 0/25 | 5/25 | 5 | 0 |
+| Reasoning | 14/25 | 15/25 | 1 | 0 |
+| Tool selection and arguments | 25/25 | 25/25 | 0 | 0 |
+| **Total** | **74/125** | **78/125** | **8** | **4** |
 
-The idiom evaluation provides no evidence about performance on these prompts. This small, partly templated diagnostic can flag regressions. It cannot establish preservation of general capabilities or substitute for the organizers’ independent tests.
+**What changed on individual prompts?** Twice GRPO chose the wrong words. Twice it sorted the words correctly but inserted spaces after commas despite an explicit instruction to omit them. Both instruction gains came from extracting initials. Outside arithmetic, the base model passed 74/100 and GRPO passed 73/100.
+
+**Does the arithmetic score measure calculation or formatting?** The prompts ask for a bare integer. For example, an answer ending in `Output: 192` fails even when the key is `192`. We checked all 25 keys and examined the [final numbers and formatting](evidence/math-audit.json) after seeing the strict results.
+
+| Arithmetic check | Base | Full GRPO |
+|---|---:|---:|
+| Bare integer, right or wrong | 0/25 | 8/25 |
+| Correct final number, allowing extra text | 25/25 | 22/25 |
+| Correct bare integer (original score) | 0/25 | 5/25 |
+
+All three wrong numbers came from elapsed-time questions. Replacing only the arithmetic score with the exploratory final-number check reverses the overall comparison to **99/125 base vs 95/125 GRPO**. The strict gain therefore depends on formatting. The small, partly templated samples and perfect scores on knowledge and tool selection limit what we can conclude about broader skills.
+
+Both checkpoints used their ordinary chat templates without the translation instruction, one greedy completion per prompt and a 128-token cap. Strict scoring requires exact text after trimming outer whitespace, except for tool calls, which are parsed as JSON and never executed.
+
+[Reported counts](evidence/retention.json) · [Offline audit](audit_retention.py). Run `uv run retention.py` with Modal configured or `python retention.py --local` inside the Halo vLLM image on a GPU. The Modal version requests one H100 for up to 20 minutes. To inspect an existing run, use `python audit_retention.py retention-results.json` without a GPU. Append a second path to export the arithmetic audit with zero-based row indices.
 
 ## Practical use and deployment cost
 
