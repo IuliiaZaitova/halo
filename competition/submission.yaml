@@ -38,7 +38,7 @@ finetune:
   - 'OpenRouter: anthropic/claude-haiku-5.5 (verification)'
   eval_command: cd idiom_rl_project && python scripts/restore.py izaitova/halo-idiom-de-en && python scripts/eval.py --model izaitova/Qwen3-4B-Instruct-2507-idiom-grpo --data data/test_unseen.jsonl --seeds 0 1 2 --temperature 0.7 --max-tokens 128
   eval_data: https://huggingface.co/datasets/izaitova/halo-idiom-de-en/blob/main/test_unseen.jsonl
-  post: ''
+  post: 'https://x.com/YuliaZaitova/status/2132206083204923759'
 partner:
   used: Modal for SFT, GRPO and generation. OpenRouter for synthesis, filtering, reward and cross-judging.
   url: https://huggingface.co/spaces/izaitova/halo-idiom-rl
@@ -57,7 +57,7 @@ artifacts:
 agents:
 - name: Codex
   model: GPT-6
-notes: Public model, dataset and Space links supplied. Scores use hosted Gemma. Local GPU parity and X post pending.
+notes: Public model, dataset and Space links supplied. Scores use hosted Gemma. Local GPU verification pending.
 limitations: Mostly synthetic data. One blinded reviewer and an inconclusive human sample. General capabilities and local GPU parity remain unverified.
 extra:
   model: Qwen/Qwen3-4B-Instruct-2507
