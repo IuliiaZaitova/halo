@@ -12,7 +12,7 @@ The public checkpoints reproduced the improvement on one H100. Local Gemma 4 31B
 | Base | 429 | 428 | 431 | 65.95% | 434 / 1,953 |
 | Full GRPO | 484 | 487 | 482 | 74.40% | 123 / 1,953 |
 
-The final manifest uses the local evaluation (+8.449 points). The [seed summaries](evidence/gpu-verification.json) include timing and counts. The earlier hosted evaluation below and in the Space provided the ablations and confidence intervals. Those intervals apply only to that earlier run.
+The final manifest uses the local evaluation (+8.449 points). The [seed summaries](evidence/gpu-verification.json) include timing and counts. The earlier hosted study provides the comparisons across training conditions and the confidence intervals. Those intervals apply only to that earlier run.
 
 ## Original hosted study
 
@@ -20,7 +20,43 @@ The final manifest uses the local evaluation (+8.449 points). The [seed summarie
 
 A translator can stop making literal errors and still get worse. Supervised tuning cut literal translations from 22.63% to 10.24%, but other meaning errors rose from 12.24% to 27.75%. Adding a meaning judge to reinforcement learning recovered much of that loss and pushed accuracy above the original model.
 
-## Where the errors went
+## Why train on meaning?
+
+*Obwohl der große Hund bedrohlich aussieht, kann er kein Wässerchen trüben.* The dog looks threatening, but he wouldn’t hurt a fly. Three translations of the ending show why a fluent sentence can be hard to grade.
+
+| Model | Ending from sampling seed 0 | Gemma’s judgment |
+|---|---|---|
+| Base | “he can't tarnish a drop of water” | Literal |
+| Supervised and rule-only GRPO | “he can't stir up a hornet's nest” | Other error |
+| Full GRPO | “he can't really harm you” | Meaning kept |
+
+The first answer follows the German image. The second supplies a perfectly good English idiom about provoking trouble. The third gives up the imagery and tells us what we need to know about the dog. GPT-OSS accepted the middle answer, while Gemma and DeepSeek rejected it. Even the judges disagreed on where a loose paraphrase ends and a change of meaning begins.
+
+This synthetic example comes from the held-out set (14adcac6447b). It illustrates two questions. Does training reduce literal translations? When it does, how often does the replacement preserve the intended meaning?
+
+## What happened to individual translations?
+
+![Error breakdown across four training conditions and outcomes for the 442 literal base translations](evidence/error-paths.svg)
+
+We paired outputs by German sentence and sampling seed in the original hosted study. Of **442 literal base outputs**, supervised fine-tuning (SFT) produced 149 correct translations, 131 literal translations and 162 other errors. Full GRPO got 204 of those same cases right. These comparisons describe sampled outputs. A different seed can yield a different answer for the same sentence.
+
+The largest change between the two GRPO variants occurred outside the literal category. Among cases where the rule-only model made another kind of error, full GRPO got **216** right. The reverse happened **45** times. That net gain of 171 accounts for roughly three quarters of the 224 additional correct outputs. The remaining 53 came from the balance of literal errors corrected and introduced. A count of literal words alone would miss most of the improvement.
+
+## Why this training design?
+
+**Start with a small translator and a strong prompt.** A 4B model fits a practical question for translation tools. Can a model small enough to run locally handle a phrase whose meaning depends on context? Even the base prompt explicitly asks for idiomatic English. This gives the untuned model the same task instructions and makes prompting alone a meaningful baseline.
+
+**Give both reinforcement learning runs the same starting point.** SFT demonstrates the output format and shows how a German idiom can map to natural English. A single reference also leaves out many valid translations. Starting both GRPO variants from the same merged SFT checkpoint lets us compare rewards while holding that exposure fixed. LoRA limits the number of trainable weights. Its rank and the eight samples per prompt are implementation choices. We did not search for an optimal rank or group size.
+
+**Compare alternatives for one sentence.** Group Relative Policy Optimization (GRPO) samples several answers to the same prompt and uses differences in their rewards to update the policy. That gives the model a learning signal when one candidate echoes the German wording and another conveys the meaning, without training a separate value network. Comparing candidates for the same source also keeps the sentence’s difficulty fixed.
+
+**Give the rules and the judge different jobs.** A format check can catch copied German or an answer padded with commentary. Character overlap rewards preserving the surrounding sentence, but a short phrase can reverse the meaning while most characters still match. Conversely, “wouldn’t hurt a fly” and “can’t really harm you” share little wording. The judge can credit either reading. We weighted idiom meaning most heavily and retained fidelity and fluency criteria to discourage an isolated gloss that drops the rest of the sentence.
+
+**Test the reward separately from the training budget.** Rule-only GRPO uses the same training schedule without the semantic term. This comparison tests what the judge adds to the rules. A judge-only run would be needed to measure what the rules add to the judge. We also evaluate with different model families because a policy could learn preferences peculiar to its training judge.
+
+**Hold out expressions, then resample whole groups.** A new sentence can still contain an idiom the model practiced many times. Keeping related forms together reduces that shortcut. The same dependence matters for uncertainty estimates. Five examples of one expression provide less independent evidence about generalization than five different expressions. The paired bootstrap therefore keeps each group together, including all its contexts and generation seeds.
+
+## Error breakdown across training conditions
 
 | Model | Meaning kept | Literal | Other error |
 |---|---:|---:|---:|
@@ -48,7 +84,7 @@ We held out 142 idiom forms in 140 variant groups from supervised and RL trainin
 | GPT-OSS 120B, 648 complete sentences | 62.50% | 72.84% | +10.34 [6.14, 14.53] |
 | DeepSeek, training judge family, 651 | 60.22% | 69.43% | +9.22 [5.65, 12.67] |
 
-Gemma and GPT-OSS did not supply the reward. All judges evaluated the same outputs. Complete cases require labels for all models and draws within a judge. The natural examples are source material, not human ratings. 
+Gemma and GPT-OSS did not supply the reward. All judges evaluated the same outputs. Complete cases require labels for all models and draws within a judge. The natural subset identifies the source of the sentences. Automated judges scored these translations. 
 
 Gemma accuracy was 73.68%, 72.50% and 73.12% for GRPO seeds 13–15 sharing one SFT initialization. The mean gain over base was 7.97 points. Intervals use 10,000 paired resamples of whole variant groups, averaging over sentences and keeping checkpoints fixed. They do not measure variation from retraining. Equal group weighting gives +8.86 points for seed 13.
 
@@ -81,7 +117,7 @@ We randomly sampled 50 unseen sentences without replacement, drew one shared gen
 
 Modal ran Halo SFT on one H100 and GRPO on two, with the trainer and rollout server on separate GPUs. The project ledger estimated $40.55 across training, evaluation and retries. OpenRouter served synthetic data generation, filtering, the reward and cross-judging for about $7.28 through the recorded test runs. These are development totals, not per-checkpoint prices.
 
-## Release targets
+## Models and dataset
 
 - [Merged GRPO model](https://huggingface.co/izaitova/Qwen3-4B-Instruct-2507-idiom-grpo) · bf16, approximately 8 GB
 - [Supervised checkpoint](https://huggingface.co/izaitova/Qwen3-4B-Instruct-2507-idiom-sft)
@@ -104,3 +140,4 @@ Base model [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruc
 ## Public GPU verification
 
 From idiom_rl_project, run `uv run verify_gpu.py` with an authenticated Modal profile. This requests one H100 with a one-hour sandbox timeout and no retries. It restores public splits by SHA-256, runs base and merged GRPO sequentially with the local Gemma judge in Halo's vLLM image, and writes halo-gpu.json. Each model must return 651 judgments per seed. The second run can reuse the downloaded judge. The script does not use a Hugging Face token, a paid judge endpoint or a private checkpoint volume. GPU usage is billable.
+
