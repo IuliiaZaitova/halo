@@ -1,0 +1,76 @@
+# DRAFT. FALLBACK if the custom environment will not run by 6 Dec: Online GRPO (RLVR trainer) with built-in
+# terms only (format regex + LLM judge). No custom code, but no chrF / literal-keyword gate, so it is easier
+# to game: report it as such.
+# Derived from examples/grpo/online/rlvr-online-grpo-template.yaml and online-grpo-qwen3-4b-smoke.yaml.
+# (online-judge arm, weaker than the environment arm: no literal-keyword gate)
+# Launch: vLLM server started with --weight-transfer-config '{"backend":"nccl"}' on GPU 1, then
+#   CUDA_VISIBLE_DEVICES=0 torchrun --nproc_per_node=1 scripts/training/grpo/online.py <this config>
+
+# --- Model ---
+model_name_or_path: checkpoints/sft-qwen3-4b-idiom-merged
+attn_implementation: flash_attention_2
+
+# --- Dataset ---
+dataset: ./idiom_rl_project/data/grpo_train.jsonl
+test_size: 0.02
+prompt_field: prompt
+answer_field: answer
+system_prompt: "You are a professional German-to-English translator. Translate the user's German sentence into natural English. Translate idioms by their meaning, using an English idiom where one fits. Reply with the English translation only, on one line."
+
+# --- Rewards ---
+rewards:
+  - source: format
+    weight: 0.25
+    pattern: '^[^\n]{3,400}$'          # one line, no empty answer
+  - source: judge
+    name: meaning
+    weight: 1.0
+    model: deepseek/deepseek-v4.1-flash  # TRAINING judge (open weights, via OpenRouter; kappa 0.83 with claude-haiku-5.5 on the sanity set). EVAL judge: another family
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY   # fallback: base_url https://api.openai.com/v1, model gpt-6-luna, OPENAI_API_KEY
+    reasoning_effort: null
+    structured_output: false
+    include_reference: true
+    view: final
+    request_timeout: 30
+    max_concurrency: 16
+    requirements:
+      - {name: idiom_meaning, weight: 2.0, description: "The idiom's figurative meaning is conveyed correctly; a word-for-word rendering scores 0."}
+      - {name: fidelity, weight: 1.0, description: "Everything else in the German sentence is translated, nothing is added or dropped."}
+      - {name: fluency, weight: 0.5, description: "Natural, grammatical English with no notes, alternatives or explanations."}
+
+# --- GRPO ---
+beta: 0.02
+num_iterations: 1
+epsilon: 0.2
+scale_rewards: group
+num_generations: 8
+temperature: 1.0
+loss_type: grpo
+
+# --- Training ---
+seed: 13
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 8
+gradient_accumulation_steps: 4
+max_steps: 150            # ~32 prompts x 8 generations per step; ~2 passes over ~2.3k GRPO prompts
+learning_rate: 1.0e-06
+lr_scheduler_type: constant_with_warmup
+warmup_steps: 10
+max_prompt_length: 256
+max_completion_length: 256
+
+# --- vLLM ---
+use_vllm: true
+vllm_mode: server
+vllm_server_host: 127.0.0.1
+
+# --- Output ---
+output_dir: checkpoints/grpo-online-qwen3-4b-idiom
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+logging_steps: 1
+report_to: []
+log_completions: true
+use_peft: false

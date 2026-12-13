@@ -1,0 +1,62 @@
+{
+  "pairs": 50,
+  "groups": 46,
+  "excluded": 0,
+  "counts": {
+    "base": {
+      "Correct": 32,
+      "Wrong": 8,
+      "Literal": 10
+    },
+    "grpo1": {
+      "Correct": 35,
+      "Literal": 5,
+      "Wrong": 10
+    }
+  },
+  "paired": {
+    "00": 11,
+    "01": 7,
+    "10": 4,
+    "11": 28
+  },
+  "exact_p": 0.548828125,
+  "delta_ci_macro_pp": [
+    6.0,
+    -6.25,
+    19.149,
+    7.609
+  ],
+  "confusion": {
+    "gemma": {
+      "Correct / Correct": 57,
+      "Wrong / Correct": 6,
+      "Literal / Correct": 8,
+      "Correct / Wrong": 4,
+      "Literal / Literal": 7,
+      "Wrong / Literal": 2,
+      "Correct / Literal": 6,
+      "Wrong / Wrong": 10
+    },
+    "gptoss": {
+      "Correct / Correct": 54,
+      "Correct / Literal": 7,
+      "Wrong / Correct": 7,
+      "Literal / Correct": 9,
+      "Correct / Wrong": 6,
+      "Literal / Literal": 6,
+      "Wrong / Literal": 2,
+      "Wrong / Wrong": 9
+    },
+    "deepseek": {
+      "Correct / Correct": 58,
+      "Wrong / Correct": 6,
+      "Literal / Correct": 8,
+      "Correct / Wrong": 3,
+      "Literal / Literal": 7,
+      "Correct / Literal": 6,
+      "Wrong / Wrong": 11,
+      "Wrong / Literal": 1
+    }
+  }
+}

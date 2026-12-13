@@ -1,0 +1,61 @@
+# DRAFT. SFT baseline (arm A1): Qwen3-4B-Instruct-2507 + LoRA on idiom-translation pairs.
+# Derived from examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml (Halo competition branch); keys kept to the ones that
+# file and agent-docs/reference/configuration-reference.md declare.
+# Data: scripts/prepare_data.py build -> data/sft_train.jsonl (conversation column `prompt`, system turn included).
+# Launch (inside the Halo image, repo root):
+#   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py idiom_rl_project/configs/sft_qwen3_4b_idiom_lora.yaml
+# Smoke first: --max_steps=5 --save_strategy=no --report_to=none
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+
+# --- Dataset ---
+dataset:
+- ./idiom_rl_project/data/sft_train.jsonl   # placeholder path; overridden at launch. Nothing is published.
+conversation_field: prompt
+assistant_message_template: "<|im_start|>assistant\n"
+test_size: 0.05
+
+# --- LoRA ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+seed: 13
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 8
+num_train_epochs: 2.0
+gradient_accumulation_steps: 2
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 10
+
+# --- Sequence Length & Packing ---
+max_length: 512          # rows are ~100-200 tokens; a longer row is dropped, not truncated
+packing: true
+
+# --- Output ---
+output_dir: checkpoints/sft-qwen3-4b-idiom-lora
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 50
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: []           # wandb while developing; off for the judges' rerun (--report_to=none)
+log_decoded_samples: true  # check once that the assistant marker matches (SFT doc, "What to watch")

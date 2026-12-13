@@ -1,0 +1,108 @@
+# DRAFT. Main RL arm (A2): Async GRPO with a custom single-turn environment, SFT -> GRPO.
+# Reward = environment grade (idiom_rl/reward.py: gates x chrF x literal penalty, in [0, 1])
+#        + LLM judge meaning score (in [0, 1]); max 2.0 per completion.
+# Derived from examples/grpo/environmental/environmental-grpo-template.yaml (Halo competition branch).
+# Launch (inside the Halo image, repo root; 2 GPUs: vLLM on GPU 1, trainer on GPU 0):
+#   VLLM_MODEL=checkpoints/sft-qwen3-4b-idiom-merged VLLM_CUDA_DEVICES=1 VLLM_TOOL_CALLING_FLAGS= \
+#     docker compose -f docker-compose.vllm.yml up -d vllm-server       # or the Modal equivalent; wait for /health
+#   CUDA_VISIBLE_DEVICES=0 PYTHONPATH=idiom_rl_project torchrun --nproc_per_node=1 \
+#     idiom_rl_project/idiom_rl/train_env_grpo.py idiom_rl_project/configs/grpo_env_qwen3_4b_idiom.yaml
+# Ablations by override/copy: A3 reference-only (drop the judge term), A4 judge-only (set the environment weight to 0).
+# OPEN: verify the merged-SFT path loads in vLLM and the trainer; verify the judge endpoint accepts the request shape
+# (the launch probe checks it before step 1).
+
+# --- Model ---
+model_name_or_path: checkpoints/sft-qwen3-4b-idiom-merged   # A1 adapter merged (halo checkpoint tools); base model for arm A5
+attn_implementation: flash_attention_2
+# Qwen3 Instruct-2507 never reasons: keep rollout_thinking at its default (true) and serve no reasoning parser
+# (agent-docs/training-methods/async-grpo/reasoning.md, "A family that never reasons").
+
+# --- Environment ---
+environment_type: idiom_translation    # registered by idiom_rl/env.py, imported in train_env_grpo.py
+max_turns: 2                           # one answer; turn 2 only for a length-cut / empty-turn retry
+environment_kwargs: {}                 # system_prompt override possible; defaults to idiom_rl/env_prompt.py
+
+# --- Rewards ---
+rewards:
+  - source: environment                # reward/objective: rule gates x chrF x literal penalty
+    weight: 1.0
+  - source: judge
+    name: meaning
+    weight: 1.0
+    model: deepseek/deepseek-v4.1-flash  # TRAINING judge (open weights, via OpenRouter; kappa 0.83 with claude-haiku-5.5 on the sanity set). EVAL judge: another family
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY   # fallback: base_url https://api.openai.com/v1, model gpt-6-luna, OPENAI_API_KEY
+    reasoning_effort: none             # deepseek-v4.1-flash reasons by default: switch it off (cost, latency)
+    structured_output: false           # OPEN: switch on if the endpoint supports strict JSON schema
+    include_reference: true
+    view: final
+    on_error: invalid
+    request_timeout: 30
+    max_concurrency: 16
+    max_tokens: 512
+    context: >-
+      The policy translates one German sentence that contains an idiom into English. A good translation conveys
+      the idiom's figurative meaning (an English idiom or a plain paraphrase are both fine), keeps the rest of the
+      sentence, and contains nothing but the translation. A word-for-word rendering of the idiom loses the meaning.
+    requirements:
+      - {name: idiom_meaning, weight: 2.0, description: "The idiom's figurative meaning is conveyed correctly; a word-for-word rendering scores 0."}
+      - {name: fidelity, weight: 1.0, description: "Everything else in the German sentence is translated, nothing is added or dropped."}
+      - {name: fluency, weight: 0.5, description: "Natural, grammatical English with no notes, alternatives or explanations."}
+
+# --- Ray workers / rollout server ---
+rollout_actor_budget: 64
+rollout_server_url: "http://localhost:8000"
+enable_prefetch: false
+rollout_temperature: 1.0
+rollout_max_tokens: 256
+
+# --- Dataset ---
+dataset:
+- ./idiom_rl_project/data/grpo_train.jsonl  # placeholder path; overridden at launch (modal/grpo_modal.py sets the local grpo_train.jsonl). Nothing is published.
+test_size: 0.02
+prompt_field: prompt
+answer_field: answer
+context_fields: [source, idiom, literal_keywords]
+max_prompt_length: null
+
+# --- GRPO ---
+num_generations: 8
+beta: 0.0                  # KL-free as in Halo's LoRA recipes (IS bands are the trust region); LoRA + low LR limit drift
+num_iterations: 1
+epsilon: 0.2
+scale_rewards: batch
+drop_degenerate_groups: true
+
+# --- Training ---
+seed: 13
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 8
+gradient_accumulation_steps: 8   # 64 episodes/step = 8 prompts x 8 generations
+max_steps: 200            # 1,600 prompts, ~1.5 passes over the 1,039 GRPO prompts
+learning_rate: 5.0e-06    # LoRA
+lr_scheduler_type: constant_with_warmup
+warmup_steps: 10
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# --- Output ---
+output_dir: checkpoints/grpo-env-qwen3-4b-idiom
+eval_strategy: steps
+eval_steps: 50
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: []
+log_completions: true
+save_completions: true     # trajectories -> <output_dir>/completions/*.parquet, read by the hacking audit
+num_completions_to_print: 3
+
+# --- PEFT ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]

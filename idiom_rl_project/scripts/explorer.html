@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Understood? | German idioms</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#192f32;font:16px/1.5 system-ui}main{max-width:1060px;margin:auto;padding:28px 5%}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #c5cdc5;padding-bottom:14px}small,header,label{font:600 12px/1.5 monospace;letter-spacing:.06em;text-transform:uppercase}h1,h2,p{margin:0}h1{font:normal clamp(34px,5vw,62px)/1.06 Georgia;letter-spacing:-.04em;margin:28px 0 15px}h2{font:normal 26px/1.25 Georgia;margin:8px 0 10px}.panel{padding:22px;background:#fffefa;border:1px solid #d5dad3;border-radius:12px;margin:18px 0}.bar{height:13px;border-radius:3px;display:flex;overflow:hidden}.bar i{background:#087567}.bar i+i{background:#e5a041}.bar i+i+i{background:#98789a}.row{display:grid;grid-template-columns:104px auto 68px;align-items:center;gap:12px;margin:9px 0}.row strong{text-align:right;font-variant-numeric:tabular-nums}button,select,input{font:inherit;border:1px solid #bbc9c5;border-radius:7px;background:white;color:inherit;padding:9px 12px;max-width:100%}button,select{cursor:pointer}button:hover,.on{background:#164f4e;color:white}input{min-width:0;flex:1}nav{margin:16px 0}article{padding:17px;border-radius:9px;background:#eef2ec;overflow-wrap:anywhere}article p{font:21px/1.35 Georgia;margin:8px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}footer,.muted{color:#506466;font-size:14px}footer{margin:24px 0}summary{cursor:pointer;font-weight:600}.tag{color:#076d62}#review{border-top:1px solid #ccd4ce;padding-top:12px}a{color:inherit}@media(max-width:670px){.grid{grid-template-columns:1fr}.panel{padding:14px}nav>*{flex:auto}input{flex-basis:100%}.row{font-size:14px;grid-template-columns:80px auto 54px;gap:6px}}
+</style>
+<main><header><span>Halo / ft-hf &nbsp; • &nbsp; DE → EN</span><span>Qwen3 4B &nbsp; / &nbsp; 01</span></header>
+<h1>Did it get the idiom?</h1>
+<p>Supervised tuning cut literal errors in half. Meaning accuracy fell. Adding a meaning judge to GRPO lifted accuracy <b class="tag">8.55 points above base</b>.</p>
+<section class="panel"><div class="line"><small>651 sentences · 140 unseen groups</small><small>Accuracy ↓</small></div><div id="chart"></div>
+<div class="line muted"><span><b style="color:#087567">●</b> Meaning kept &nbsp; <b style="color:#c28222">●</b> Literal &nbsp; <b style="color:#98789a">●</b> Other error</span><span>95% interval for gain &nbsp; +4.58 to +12.50</span></div></section>
+<details class="panel"><summary>Blind human review · 64% → 70%</summary><p>One project reviewer rated 50 pairs. Only GRPO was correct in 7 cases, only the base model in 4. They tied on 39. Literal errors fell from 10 to 5, while other errors rose from 8 to 10. The 95% interval for the gain spans −6.25 to +19.15 points.</p></details><nav><input id="query" placeholder="Search in German or English" aria-label="Search"><select id="origin" aria-label="Origin"><option>All sources</option><option>Natural</option><option>Synthetic</option></select><select id="filter" aria-label="Outcome"><option>All outcomes</option><option>GRPO gains</option><option>Regressions</option><option>Judge disagreement</option><option>Both missed</option></select><select id="seed" aria-label="Sampling seed"><option>Seed 0</option><option>Seed 1</option><option>Seed 2</option></select></nav>
+<section class="panel"><div class="line"><small id="count"></small><div><button id="prev" aria-label="Previous">←</button> <button id="next" aria-label="Next">→</button></div></div>
+<div id="review"><small id="meta"></small><h2 id="de"></h2><p id="ref" class="muted"></p><div class="grid" id="grid"></div>
+<div class="line"><button class="on" id="blind">Start blind review</button><button id="save">Export ratings (0)</button></div><p class="muted" id="credit"></p></div></section>
+<details><summary>How to read the results</summary><p>Charts show Gemma 4 31B judgments over three sampling seeds for each fixed model (training seed 13). Hover or tap a bar for the error mix. English idioms and plain paraphrases both count. Intervals resample variant groups. The sample includes 534 generated and 117 Tatoeba or Wiktionary sentences. Filters affect the examples only. Gains and losses use Gemma for the selected draw. Disagreement means the judges split on meaning for base or full GRPO.</p>
+<p>Blind mode resets filters and shuffles all 651 sentences. Each pair hides model names, reference and verdicts. Rate each translation independently. Export before closing. Ratings stay in this tab. For independent validation, use a reviewer unfamiliar with these outputs and a preselected sample.</p></details>
+<footer>Archived translations · No live model calls · Examples adapted from Wiktionary (CC BY-SA 4.0), Tatoeba (CC BY 2.0 FR) and DeepSeek-generated pairs. Individual credits appear with each example. Dataset CC BY-SA 4.0.</footer></main>
+<script>
+const data=DATA_HERE;
+const $=id=>document.getElementById(id), names=['Base','SFT','Rule GRPO','Full GRPO'],good=l=>['figurative','paraphrase'].includes(l);
+names.forEach((name,i)=>{let a=data.flatMap(x=>x[5].map(t=>t[i][1])),p=100*a.filter(good).length/a.length,l=100*a.filter(x=>x==='literal').length/a.length;
+let row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+'</span><div class="bar"><i style="width:'+p+'%"></i><i style="width:'+l+'%"></i><i style="flex:1"></i></div><strong>'+p.toFixed(2)+'%</strong>';row.title='Literal '+l.toFixed(2)+'% · Other '+(100-p-l).toFixed(2)+'%';row.onclick=()=>{$('mix').textContent=name+' · '+row.title};$('chart').append(row)});
+$('chart').insertAdjacentHTML('afterend','<div class="muted" id="mix"></div>');
+let items=data,pos=172,hidden=false,ratings={},orders={};
+function update(){
+let s=$('seed').selectedIndex,f=$('filter').selectedIndex,o=$('origin').selectedIndex,q=$('query').value.toLowerCase();
+items=data.filter(x=>{let a=x[5][s],b=good(a[0][1]),g=good(a[3][1]);return (!o||(x[4]==='synthetic')===(o===2))&&[true,g&&!b,b&&!g,[a[0],a[3]].some(z=>new Set(z.slice(1).filter(Boolean).map(good)).size>1),!b&&!g][f]&&[x[1],x[2],x[3],...a.map(z=>z[0])].join(' ').toLowerCase().includes(q)});
+pos=0;show()}
+function show(){
+let x=items[pos],s=$('seed').selectedIndex;
+$('count').textContent=x?(pos+1)+' / '+items.length+' · '+x[0]:'No matches';
+$('review').hidden=!x;if(!x)return;
+$('meta').textContent=hidden?'Which translations preserve the meaning?':x[4]+'  /  '+x[1];$('de').textContent=x[2];$('ref').textContent=hidden?'': 'Reference · '+x[3];$('credit').textContent=hidden?'':x[6];$('grid').replaceChildren();
+let order=hidden?(orders[x[0]]??=Math.random()<.5?[0,3]:[3,0]):[0,3,1,2];
+order.forEach((i,k)=>{let a=x[5][s][i],card=document.createElement('article');function add(t,v){let el=document.createElement(t);el.textContent=v;card.append(el)}
+add('small',hidden?'AB'[k]:names[i]);add('p',a[0]);
+if(!hidden)add('div',['Gemma','GPT-OSS','DeepSeek'].map((m,j)=>m+' · '+(a[j+1]||'missing')).join('  /  '));
+else for(let lab of ['Correct','Literal','Wrong','Unsure']){let btn=document.createElement('button'),key=x[0]+':'+s+':'+i;btn.textContent=lab;btn.className=ratings[key]?.label===lab?'on':'';btn.onclick=()=>{ratings[key]={id:x[0],seed:s,model:names[i],slot:'AB'[k],label:lab};$('save').textContent='Export ratings ('+Object.keys(ratings).length+')';show()};card.append(btn)}
+$('grid').append(card)})}
+for(let id of ['query','origin','filter','seed'])$(id).oninput=update;
+for(let [id,d] of [['next',1],['prev',-1]])$(id).onclick=()=>{if(items.length){pos=(pos+d+items.length)%items.length;show()}};
+$('blind').onclick=()=>{hidden=!hidden;$('blind').textContent=hidden?'Exit blind review':'Start blind review';for(let id of ['query','origin','filter','seed'])$(id).disabled=hidden;
+if(hidden){$('query').value='';$('origin').selectedIndex=$('filter').selectedIndex=0;items=data.slice();for(let i=items.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}pos=0;show()}else update()};
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.values(ratings),null,2)],{type:'application/json'}));a.download='ratings.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};show()
+</script></html>

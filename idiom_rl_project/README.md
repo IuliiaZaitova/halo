@@ -1,0 +1,93 @@
+# Did it get the idiom?
+
+**White Circle Halo · ft-hf · German → English · Qwen3-4B-Instruct-2507**  
+Team lead: @IuliiaZaitova
+
+*Tom ließ die Katze aus dem Sack.* The base model wrote “Tom took the cat out of the bag.” After training, it wrote “Tom let the cat out of the bag.” One verb separates a description of a physical action from revealing a secret. Both outputs come from sampling seed 0.
+
+A translator can stop making literal errors and still get worse. Supervised tuning cut literal translations from 22.63% to 10.24%, but other meaning errors rose from 12.24% to 27.75%. Adding a meaning judge to reinforcement learning recovered much of that loss and pushed accuracy above the original model.
+
+## Where the errors went
+
+| Model | Meaning kept | Literal | Other error |
+|---|---:|---:|---:|
+| Base, idiom-aware prompt | 65.13% | 22.63% | 12.24% |
+| SFT | 62.01% | 10.24% | 27.75% |
+| SFT + GRPO with rules | 62.21% | 8.91% | 28.88% |
+| SFT + GRPO with rules and a judge | **73.68%** | **6.61%** | 19.71% |
+
+Gemma 4 31B scored 651 sentences × 3 draws per model. The fixed checkpoint is the original run grpo1, training seed 13. The gain over base was **8.55 percentage points** (95% paired interval +4.58 to +12.50), or +11.47 over rule-only GRPO (+9.38 to +13.61). Across sentences, 153 improved, 90 regressed and 408 tied on the fraction of correct draws. The model still made more nonliteral mistakes than the base model. A translator reviewing suggestions should check plausible paraphrases carefully.
+
+## What changed during training
+
+Every model receives the same instruction to translate idioms by meaning. Halo 1.3.0 trains rank-32 LoRA adapters (alpha 64) in two stages. First, two epochs of packed supervised learning at 0.0001 on a file of 1,302 examples. Then merge the adapter and run 200 steps of asynchronous GRPO at 0.000005 with eight completions per prompt on a separate file of 1,039 examples. Halo reserves 5% and 2% internally for SFT and GRPO evaluation respectively.
+
+The single-turn environment checks formatting, language, copying and length, scores character overlap and penalizes literal keywords. A second equally weighted term uses DeepSeek V4.1 Flash with reference access to score idiom meaning, sentence fidelity and fluency with weights 2, 1 and 0.5. Removing this term leaves the rule-only arm. The experiment isolates the contribution of the judge given the rules. A judge-only arm was not evaluated.
+
+## How far does it generalize?
+
+We held out 142 idiom forms in 140 variant groups from supervised and RL training. “Unseen” refers to these project splits. Pretraining exposure is unknown. A correct answer can use either an English idiom or a plain paraphrase. The metric measures idiom meaning and can miss errors elsewhere in a sentence.
+
+| Check on held-out idioms | Base | Full GRPO | Gain in points |
+|---|---:|---:|---:|
+| Gemma, 117 Tatoeba and Wiktionary sentences | 66.10% | 75.21% | +9.12 [0.58, 18.16] |
+| Gemma, 534 synthetic sentences | 64.92% | 73.35% | +8.43 [4.57, 12.33] |
+| GPT-OSS 120B, 648 complete sentences | 62.50% | 72.84% | +10.34 [6.14, 14.53] |
+| DeepSeek, training judge family, 651 | 60.22% | 69.43% | +9.22 [5.65, 12.67] |
+
+Gemma and GPT-OSS did not supply the reward. All judges evaluated the same outputs. Complete cases require labels for all models and draws within a judge. The natural examples are source material, not human ratings. 
+
+Gemma accuracy was 73.68%, 72.50% and 73.12% for GRPO seeds 13–15 sharing one SFT initialization. The mean gain over base was 7.97 points. Intervals use 10,000 paired resamples of whole variant groups, averaging over sentences and keeping checkpoints fixed. They do not measure variation from retraining. Equal group weighting gives +8.86 points for seed 13.
+
+No normalized German sentence or annotated variant group overlapped between training and the unseen test. Similar templates do occur. As an exploratory check, we ranked each German source by its maximum character four-gram Jaccard similarity to training. Excluding the closest 33, 66 or 131 sentences left gains of 7.82, 7.12 and 6.15 points. This check cannot exclude semantic overlap. The original test remains unchanged. General instruction following and genuinely literal contexts remain untested.
+
+## Blind review of 50 paired translations
+
+One project member reviewed 100 outputs without model names, reference translations or automated verdicts. For each German sentence, the reviewer saw the target idiom and both translations in randomized order. Each output received its own rating. Correct includes idiomatic equivalents and accurate paraphrases. Literal means a word-for-word translation lost the meaning. Wrong covers other meaning errors. No pair was excluded as unsure.
+
+| Model | Correct | Literal | Other error |
+|---|---:|---:|---:|
+| Base | 32 | 10 | 8 |
+| Full GRPO | 35 | 5 | 10 |
+
+Both translations were correct for 28 sentences and both missed for 11. GRPO alone was correct for 7, base alone for 4. The estimated gain was **6 percentage points** (64% to 70%). Resampling the 46 variant groups 10,000 times gave a 95% interval of **−6.25 to +19.15 points**. An auxiliary exact two-sided McNemar test treating sentence pairs as independent gives p = 0.549. This small, single-reviewer check is inconclusive about the overall gain. Counts suggest fewer literal errors alongside more other errors.
+
+### Agreement on the same 100 outputs
+
+| Automated judge | Correct vs incorrect | Cohen’s κ | Three labels | Cohen’s κ |
+|---|---:|---:|---:|---:|
+| Gemma 4 31B | 76% | 0.44 | 74% | 0.45 |
+| GPT-OSS 120B | 71% | 0.33 | 69% | 0.36 |
+| DeepSeek V4.1 Flash | 77% | 0.46 | 76% | 0.49 |
+
+Gemma accepted 14 outputs the reviewer rejected and rejected 10 the reviewer accepted. These discrepancies limit the interpretation of automatic scores. The earlier AI-labeled calibration file contributes no ratings here.
+
+We randomly sampled 50 unseen sentences without replacement, drew one shared generation seed per pair and retained identical outputs. The reviewer knew the study objective. Sampling details and aggregate confusion counts are in evidence/HUMAN.md and evidence/human.json.
+
+## Platforms used
+
+Modal ran Halo SFT on one H100 and GRPO on two, with the trainer and rollout server on separate GPUs. The project ledger estimated $40.55 across training, evaluation and retries. OpenRouter served synthetic data generation, filtering, the reward and cross-judging for about $7.28 through the recorded test runs. These are development totals, not per-checkpoint prices.
+
+## Release targets
+
+- [Merged GRPO model](https://huggingface.co/izaitova/Qwen3-4B-Instruct-2507-idiom-grpo) · bf16, approximately 8 GB
+- [Supervised checkpoint](https://huggingface.co/izaitova/Qwen3-4B-Instruct-2507-idiom-sft)
+- [Data and attribution](https://huggingface.co/datasets/izaitova/halo-idiom-de-en)
+
+## Reproduction and sources
+
+Run from the project directory. Verify the released files with `sha256sum -c splits.sha256`. For a code-only checkout, first run `python scripts/restore.py izaitova/halo-idiom-de-en` with the published dataset ID. Run `bash scripts/retrain.sh` with Modal configured and HF_TOKEN and OPENROUTER_API_KEY available. It creates fresh run directories. The two recipe files and Modal launchers specify the overrides.
+
+In the Halo vLLM environment, run the following for the base and again with the merged checkpoint path or Hub ID.
+
+```bash
+python scripts/eval.py --model Qwen/Qwen3-4B-Instruct-2507 --data data/test_unseen.jsonl --seeds 0 1 2 --temperature 0.7 --max-tokens 128 --judge-base-url https://openrouter.ai/api/v1 --judge-model google/gemma-4-31b-it
+```
+
+The recorded scores use OpenRouter with OPENROUTER_API_KEY. For local evaluation omit both judge flags, unset EVAL_JUDGE_BASE_URL and provide model access and enough GPU memory for Gemma. Local inference has not been verified against the hosted scores. The earlier workflow labeled saved outputs separately via scripts/rejudge.py. A new endpoint can change judgments. The private evidence archive supports offline analysis with `python scripts/evidence.py && python scripts/overlap.py` using NumPy. No checkpoints are needed for that replay.
+
+Base model [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507). Training framework [Halo](https://github.com/whitecircle/halo). German idioms and examples from English Wiktionary via [Kaikki](https://kaikki.org/) (CC BY-SA 4.0) and [Tatoeba](https://tatoeba.org/) (CC BY 2.0 FR). The dataset includes a provenance table keyed by example ID. DeepSeek generated synthetic pairs, with Claude Haiku checks. See DATA_REPORT.md for sampling and known reference issues.
+
+## Public GPU verification
+
+From idiom_rl_project, run `uv run verify_gpu.py` with an authenticated Modal profile. This requests one H100 with a one-hour function timeout and no retries. It restores public splits by SHA-256, runs base and merged GRPO sequentially with the local Gemma judge in Halo's vLLM image, and writes halo-gpu.json. Each model must return 651 judgments per seed. The second run can reuse the downloaded judge. The script does not use a Hugging Face token, a paid judge endpoint or a private checkpoint volume. GPU usage is billable.
