@@ -11,15 +11,15 @@ run:
   config: idiom_rl_project/configs/grpo_env_qwen3_4b_idiom.yaml
   gpus: 1
   hardware: H100
-  minutes: null
+  minutes: 11
 result:
   metric: Idiom meaning accuracy on held-out idioms
   unit: fraction
-  baseline: 0.65131
-  value: 0.73682
+  baseline: 0.6594982078853047
+  value: 0.7439836149513569
   repeats: 3
   seed: 13
-  conditions: Generation seeds 0 1 2, temperature 0.7, top_p 1, max 128 tokens, Gemma 4 31B via OpenRouter.
+  conditions: Generation seeds 0 1 2, temperature 0.7, top_p 1, max 128 tokens, local google/gemma-4-31B-it in Halo vLLM 0.32.0, 651 items per seed, full coverage.
   points: []
 optimization:
   category: ''
@@ -43,7 +43,7 @@ partner:
   used: Modal for SFT, GRPO and generation. OpenRouter for synthesis, filtering, reward and cross-judging.
   url: https://huggingface.co/spaces/izaitova/halo-idiom-rl
   video: ''
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
 - https://github.com/whitecircle/halo
@@ -52,14 +52,18 @@ builds_on:
 - https://tatoeba.org/
 writeup: https://huggingface.co/spaces/izaitova/halo-idiom-rl
 artifacts:
+- idiom_rl_project/evidence/gpu-verification.json
 - idiom_rl_project/evidence/RESULTS.md
 - idiom_rl_project/evidence/HUMAN.md
 agents:
 - name: Codex
   model: GPT-6
-notes: Public model, dataset and Space links supplied. Scores use hosted Gemma. Local GPU verification pending.
-limitations: Mostly synthetic data. One blinded reviewer and an inconclusive human sample. General capabilities and local GPU parity remain unverified.
+notes: Public rerun on one H100. Restore took 2.52 s, base 948.47 s, GRPO 620.72 s with cached judge. Command minutes rounded up for GRPO. The Space reports the earlier hosted evaluation.
+limitations: Mostly synthetic data. One blinded reviewer and an inconclusive human sample. General capabilities remain untested.
 extra:
+  gpu_gain_pp: "8.449"
+  local_literal_rates: "22.22% base, 6.30% GRPO"
+  hosted_ima: "65.13% base, 73.68% GRPO"
   model: Qwen/Qwen3-4B-Instruct-2507
   human_accuracy: 64% base, 70% full GRPO, 50 pairs, one blinded project reviewer, 95% interval for difference -6.25 to +19.15 pp
   sft_checkpoint: izaitova/Qwen3-4B-Instruct-2507-idiom-sft

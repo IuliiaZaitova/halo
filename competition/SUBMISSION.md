@@ -14,7 +14,7 @@ Supervised tuning reduced literal renderings but increased other meaning errors.
 
 ## Result
 
-Idiom meaning accuracy rose from 0.65131 to 0.73682. Generation used one H100, training seed 13, sampling seeds 0, 1 and 2, temperature 0.7, top-p 1 and up to 128 new tokens. Gemma 4 31B scored the archived outputs via OpenRouter.
+Idiom meaning accuracy rose from 65.95% to 74.40% (+8.449 percentage points). Generation used one H100, training seed 13, sampling seeds 0, 1 and 2, temperature 0.7, top-p 1 and up to 128 new tokens. Local Gemma 4 31B scored all 651 sentences per seed. The literal error rate fell from 22.22% to 6.30%. The [Space](https://huggingface.co/spaces/izaitova/halo-idiom-rl) reports the earlier hosted evaluation (65.13% to 73.68%).
 
 ## How to reproduce
 
@@ -22,7 +22,9 @@ Idiom meaning accuracy rose from 0.65131 to 0.73682. Generation used one H100, t
 cd idiom_rl_project && python scripts/restore.py izaitova/halo-idiom-de-en && python scripts/eval.py --model izaitova/Qwen3-4B-Instruct-2507-idiom-grpo --data data/test_unseen.jsonl --seeds 0 1 2 --temperature 0.7 --max-tokens 128
 ```
 
-A blinded project reviewer marked 64% of base and 70% of full GRPO outputs correct across 50 pairs. The interval includes zero. Local rerun timing and parity are pending.
+Restoring the data took 2.52 seconds. Base evaluation took 948.47 seconds and GRPO took 620.72 seconds with the judge already downloaded. For the baseline, substitute `Qwen/Qwen3-4B-Instruct-2507` for the model ID.
+
+A blinded project reviewer marked 64% of base and 70% of full GRPO outputs correct across 50 pairs. The interval includes zero. 
 
 ## What it builds on
 

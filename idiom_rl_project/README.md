@@ -3,6 +3,19 @@
 **White Circle Halo · ft-hf · German → English · Qwen3-4B-Instruct-2507**  
 Team lead: @IuliiaZaitova
 
+## Final GPU rerun
+
+The public checkpoints reproduced the improvement on one H100. Local Gemma 4 31B scored all 3,906 outputs. Across the same 651 sentences and three generation seeds, GRPO preserved the meaning **165 more times** than base. Each sentence appears in three draws.
+
+| Correct translations | Seed 0 | Seed 1 | Seed 2 | Accuracy | Literal errors |
+|---|---:|---:|---:|---:|---:|
+| Base | 429 | 428 | 431 | 65.95% | 434 / 1,953 |
+| Full GRPO | 484 | 487 | 482 | 74.40% | 123 / 1,953 |
+
+The final manifest uses the local evaluation (+8.449 points). The [seed summaries](evidence/gpu-verification.json) include timing and counts. The earlier hosted evaluation below and in the Space provided the ablations and confidence intervals. Those intervals apply only to that earlier run.
+
+## Original hosted study
+
 *Tom ließ die Katze aus dem Sack.* The base model wrote “Tom took the cat out of the bag.” After training, it wrote “Tom let the cat out of the bag.” One verb separates a description of a physical action from revealing a secret. Both outputs come from sampling seed 0.
 
 A translator can stop making literal errors and still get worse. Supervised tuning cut literal translations from 22.63% to 10.24%, but other meaning errors rose from 12.24% to 27.75%. Adding a meaning judge to reinforcement learning recovered much of that loss and pushed accuracy above the original model.
@@ -84,10 +97,10 @@ In the Halo vLLM environment, run the following for the base and again with the 
 python scripts/eval.py --model Qwen/Qwen3-4B-Instruct-2507 --data data/test_unseen.jsonl --seeds 0 1 2 --temperature 0.7 --max-tokens 128 --judge-base-url https://openrouter.ai/api/v1 --judge-model google/gemma-4-31b-it
 ```
 
-The recorded scores use OpenRouter with OPENROUTER_API_KEY. For local evaluation omit both judge flags, unset EVAL_JUDGE_BASE_URL and provide model access and enough GPU memory for Gemma. Local inference has not been verified against the hosted scores. The earlier workflow labeled saved outputs separately via scripts/rejudge.py. A new endpoint can change judgments. The private evidence archive supports offline analysis with `python scripts/evidence.py && python scripts/overlap.py` using NumPy. No checkpoints are needed for that replay.
+The hosted study scores use OpenRouter with OPENROUTER_API_KEY. For local evaluation omit both judge flags, unset EVAL_JUDGE_BASE_URL and provide model access and enough GPU memory for Gemma. The public GPU rerun above used local inference. The earlier workflow labeled saved outputs separately via scripts/rejudge.py. A new endpoint can change judgments. The private evidence archive supports offline analysis with `python scripts/evidence.py && python scripts/overlap.py` using NumPy. No checkpoints are needed for that replay.
 
 Base model [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507). Training framework [Halo](https://github.com/whitecircle/halo). German idioms and examples from English Wiktionary via [Kaikki](https://kaikki.org/) (CC BY-SA 4.0) and [Tatoeba](https://tatoeba.org/) (CC BY 2.0 FR). The dataset includes a provenance table keyed by example ID. DeepSeek generated synthetic pairs, with Claude Haiku checks. See DATA_REPORT.md for sampling and known reference issues.
 
 ## Public GPU verification
 
-From idiom_rl_project, run `uv run verify_gpu.py` with an authenticated Modal profile. This requests one H100 with a one-hour function timeout and no retries. It restores public splits by SHA-256, runs base and merged GRPO sequentially with the local Gemma judge in Halo's vLLM image, and writes halo-gpu.json. Each model must return 651 judgments per seed. The second run can reuse the downloaded judge. The script does not use a Hugging Face token, a paid judge endpoint or a private checkpoint volume. GPU usage is billable.
+From idiom_rl_project, run `uv run verify_gpu.py` with an authenticated Modal profile. This requests one H100 with a one-hour sandbox timeout and no retries. It restores public splits by SHA-256, runs base and merged GRPO sequentially with the local Gemma judge in Halo's vLLM image, and writes halo-gpu.json. Each model must return 651 judgments per seed. The second run can reuse the downloaded judge. The script does not use a Hugging Face token, a paid judge endpoint or a private checkpoint volume. GPU usage is billable.

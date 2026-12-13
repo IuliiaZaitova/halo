@@ -1,0 +1,84 @@
+{
+  "source": "Participant's verify_gpu.py output, selected metrics. Counts reconstructed from seed means and denominators.",
+  "image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+  "vllm": "0.32.0",
+  "hardware": "1 H100",
+  "judge": "google/gemma-4-31B-it",
+  "restore_seconds": 2.52,
+  "data": "data/test_unseen.jsonl",
+  "temperature": 0.7,
+  "max_tokens": 128,
+  "gain_pp": 8.449,
+  "runs": [
+    {
+      "model": "Qwen/Qwen3-4B-Instruct-2507",
+      "seconds": 948.47,
+      "ima_mean": 0.6594982078853047,
+      "literal_mean": 0.2222222222222222,
+      "per_seed": [
+        {
+          "seed": 0,
+          "n": 651,
+          "judge_coverage": 1,
+          "correct": 429,
+          "literal": 145,
+          "ima": 0.6589861751152074,
+          "literal_rate": 0.2227342549923195
+        },
+        {
+          "seed": 1,
+          "n": 651,
+          "judge_coverage": 1,
+          "correct": 428,
+          "literal": 139,
+          "ima": 0.6574500768049155,
+          "literal_rate": 0.21351766513056836
+        },
+        {
+          "seed": 2,
+          "n": 651,
+          "judge_coverage": 1,
+          "correct": 431,
+          "literal": 150,
+          "ima": 0.6620583717357911,
+          "literal_rate": 0.2304147465437788
+        }
+      ]
+    },
+    {
+      "model": "izaitova/Qwen3-4B-Instruct-2507-idiom-grpo",
+      "seconds": 620.72,
+      "ima_mean": 0.7439836149513569,
+      "literal_mean": 0.0629800307219662,
+      "per_seed": [
+        {
+          "seed": 0,
+          "n": 651,
+          "judge_coverage": 1,
+          "correct": 484,
+          "literal": 41,
+          "ima": 0.7434715821812596,
+          "literal_rate": 0.0629800307219662
+        },
+        {
+          "seed": 1,
+          "n": 651,
+          "judge_coverage": 1,
+          "correct": 487,
+          "literal": 42,
+          "ima": 0.7480798771121352,
+          "literal_rate": 0.06451612903225806
+        },
+        {
+          "seed": 2,
+          "n": 651,
+          "judge_coverage": 1,
+          "correct": 482,
+          "literal": 40,
+          "ima": 0.7403993855606759,
+          "literal_rate": 0.06144393241167435
+        }
+      ]
+    }
+  ]
+}
