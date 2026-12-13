@@ -5,7 +5,7 @@
 """Run with uv run verify_gpu.py. Only the Modal client requires credentials."""
 from pathlib import Path
 import json
-import modal
+import sys
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = '/root/idiom_check'
@@ -40,19 +40,43 @@ def run_pair():
     return result
 
 def main():
-    app=modal.App('halo-idiom-public-check')
-    image=(modal.Image.from_registry(IMAGE).entrypoint([])
-           .env({'HF_HOME':'/tmp/halo-public-hf','HF_HUB_DISABLE_IMPLICIT_TOKEN':'1',
-                 'VLLM_WORKER_MULTIPROC_METHOD':'spawn','PYTHONPATH':PROJECT})
-           .add_local_dir(ROOT/'idiom_rl',PROJECT+'/idiom_rl',ignore=['__pycache__','*.pyc']))
-    for name in ['scripts/eval.py','scripts/restore.py','splits.sha256']:
-        image=image.add_local_file(ROOT/name,PROJECT+'/'+name)
-    check=app.function(image=image,gpu='H100',timeout=3600,retries=0,
-                       max_containers=1,serialized=True)(run_pair)
-    with modal.enable_output(),app.run():
-        result=check.remote()
+    import modal
+    image = (modal.Image.from_registry(IMAGE).entrypoint([])
+             .add_local_dir(ROOT/'idiom_rl', PROJECT+'/idiom_rl',
+                            ignore=['__pycache__','*.pyc'], copy=True))
+    for name in ['scripts/eval.py','scripts/restore.py','splits.sha256','verify_gpu.py']:
+        image=image.add_local_file(ROOT/name,PROJECT+'/'+name,copy=True)
+    env={'HF_HOME':'/tmp/halo-public-hf','HF_HUB_DISABLE_IMPLICIT_TOKEN':'1',
+         'VLLM_WORKER_MULTIPROC_METHOD':'spawn','PYTHONUNBUFFERED':'1',
+         'HF_HUB_DISABLE_PROGRESS_BARS':'1'}
+    # Run the image's own Python. No Python function is serialized on the client.
+    with modal.enable_output():
+        app=modal.App.lookup('halo-idiom-public-check',create_if_missing=True)
+        box=modal.Sandbox.create('/bin/sh','-c',
+            'exec python3 -u verify_gpu.py --worker 2>&1',
+            app=app,image=image,workdir=PROJECT,env=env,gpu='H100',timeout=3600)
+        print('H100 sandbox:',box.object_id,flush=True)
+        chunks=[]
+        try:
+            for chunk in box.stdout:
+                chunks.append(chunk)
+                print(chunk,end='',flush=True)
+            box.wait()
+        finally:
+            if box.returncode is None:
+                box.terminate()
+    if box.returncode != 0:
+        raise SystemExit(f'GPU worker exited with code {box.returncode}. See log above.')
+    lines=[line for line in ''.join(chunks).splitlines() if line.startswith('HALO_RESULT=')]
+    if len(lines)!=1:
+        raise RuntimeError('No unique GPU summary received')
+    result=json.loads(lines[0].split('=',1)[1])
     Path('halo-gpu.json').write_text(json.dumps(result,indent=2)+'\n')
     print('GPU verification complete. Saved halo-gpu.json. Gain in points:',result['gain_pp'])
 
 if __name__=='__main__':
-    main()
+    if sys.argv[1:]==['--worker']:
+        print('Halo worker Python:',sys.version,flush=True)
+        print('HALO_RESULT='+json.dumps(run_pair()),flush=True)
+    else:
+        main()
